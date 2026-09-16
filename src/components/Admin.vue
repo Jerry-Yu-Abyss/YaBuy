@@ -536,9 +536,9 @@
                   <div v-for="o in targetUserOrders" :key="o.id" class="record-item sold-item">
                     <div class="r-info-col">
                       <span class="r-name">{{ o.productName || '未命名商品' }}</span>
-                      <span class="r-buyer">買家: {{ o.buyerName || '未知' }}</span>
+                      <span class="r-buyer">{{ isWantedOrder(o) ? '徵求方' : '買家' }}: {{ isWantedOrder(o) ? userLabel(payerUid(o)) : (o.buyerName || userLabel(payerUid(o))) }}</span>
                     </div>
-                    <span class="r-price">${{ o.price }}</span>
+                    <span class="r-price">${{ o.finalPrice ?? o.productPrice ?? '—' }}</span>
                   </div>
                   <div v-if="targetUserOrders.length === 0" class="empty-record">目前尚未賣出任何商品</div>
                 </div>
@@ -610,6 +610,7 @@ import { toast, confirmDialog } from './toast.js';
 import { collection, query, where, onSnapshot, orderBy, deleteDoc, doc, addDoc, serverTimestamp, getDocs, updateDoc } from 'firebase/firestore';
 import { ref as sRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 import Indicate from './Indicate.vue';
+import { isWantedOrder, payerUid, receiverUid } from './tradeRoles.js';
 import {
   enforceSafeHours, setEnforceSafeHours,
   simpleTradeMode, setSimpleTradeMode,
@@ -1162,8 +1163,17 @@ const openUserModal = async (user) => {
     } catch (e) { console.error("🔴 讀取 products 失敗：", e.code, e.message); }
 
     try {
-      const snapOrders = await getDocs(query(collection(db, "orders"), where("sellerId", "==", user.id)));
-      targetUserOrders.value = snapOrders.docs.map(d => ({ id: d.id, ...d.data() }));
+      // 徵求訂單的收錢方存在 buyerId，兩個參與者欄位都查，再按實際金流歸類。
+      const snapshots = await Promise.all([
+        getDocs(query(collection(db, "orders"), where("sellerId", "==", user.id))),
+        getDocs(query(collection(db, "orders"), where("buyerId", "==", user.id)))
+      ]);
+      const orders = new Map(snapshots.flatMap(snapshot =>
+        snapshot.docs.map(d => [d.id, { ...d.data(), id: d.id }])
+      ));
+      targetUserOrders.value = [...orders.values()]
+        .filter(order => order.status === 'completed' && receiverUid(order) === user.id)
+        .sort((a, b) => (b.updatedAt?.seconds || b.createdAt?.seconds || 0) - (a.updatedAt?.seconds || a.createdAt?.seconds || 0));
     } catch (e) { console.error("🔴 讀取 orders 失敗：", e.code, e.message); }
 
     try {
