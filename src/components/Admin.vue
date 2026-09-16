@@ -156,13 +156,21 @@
           </button>
         </div>
 
+        <div class="user-search">
+          <label for="admin-user-uid">依 Firestore User ID 查詢</label>
+          <div class="user-search-row">
+            <input id="admin-user-uid" v-model="userUidSearch" type="search" placeholder="貼上完整 UID（區分大小寫）" autocomplete="off" autocapitalize="off" :spellcheck="false" />
+            <button v-if="userUidSearch" class="btn-outline-small" @click="userUidSearch = ''">清除</button>
+          </div>
+        </div>
+
         <div v-if="loadingUsers" class="state-hint">
           <div class="loader-dots"><span>.</span><span>.</span><span>.</span></div>
           <p>載入使用者名單中...</p>
         </div>
 
-        <div v-else-if="allUsers.length > 0" class="admin-user-list">
-          <div v-for="u in allUsers" :key="u.id" class="admin-item-card user-card" :class="{ 'is-banned': u.status === 'banned' }">
+        <div v-else-if="filteredUsers.length > 0" class="admin-user-list">
+          <div v-for="u in filteredUsers" :key="u.id" class="admin-item-card user-card" :class="{ 'is-banned': u.status === 'banned' }">
             <div class="item-img-box avatar-box">
               <img :src="u.photoURL || 'https://via.placeholder.com/150'" class="item-img" />
             </div>
@@ -170,7 +178,7 @@
             <div class="item-details">
               <h3 class="item-name">{{ u.displayName || '未設定名稱' }}<span v-if="u.isFounder || (u.id === myUid && isFounder)" class="founder-chip">👑 創辦人</span><span v-else-if="u.isAdmin" class="admin-chip">管理員</span></h3>
               <div class="seller-info">
-                <span>UID: </span><span class="uid-text">{{ u.id.substring(0, 8) }}</span>
+                <span>UID: </span><span class="uid-text">{{ u.id }}</span>
               </div>
               <div class="status-badge" :class="u.status === 'banned' ? 'banned' : 'active'">
                 {{ u.status === 'banned' ? '🛑 已停權 (黑名單)' : '✅ 正常啟用' }}
@@ -194,7 +202,7 @@
 
         <div v-else class="state-hint empty">
           <div class="empty-icon">👥</div>
-          <p>目前資料庫中沒有使用者紀錄</p>
+          <p>{{ userUidSearch.trim() ? '找不到此 UID 的使用者，請確認完整 ID 與大小寫' : '目前資料庫中沒有使用者紀錄' }}</p>
         </div>
       </template>
 
@@ -836,13 +844,18 @@ const confirmDelete = async () => {
 // ================= 2. 使用者管理邏輯 =================
 const loadingUsers = ref(true);
 const allUsers = ref([]);
+const userUidSearch = ref('');
+const filteredUsers = computed(() => {
+  const uid = userUidSearch.value.trim();
+  return uid ? allUsers.value.filter(user => user.id === uid) : allUsers.value;
+});
 let unsubscribeUsers = null;
 
 const fetchAllUsers = () => {
   loadingUsers.value = true;
   const q = query(collection(db, "users"));
   unsubscribeUsers = onSnapshot(q, (snapshot) => {
-    allUsers.value = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    allUsers.value = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
     loadingUsers.value = false;
   }, (err) => {
     console.error("[Admin] 用戶監聽失敗（規則）：", err.code, err.message);
@@ -1470,6 +1483,11 @@ onUnmounted(() => {
 .btn-force-purge:active { background: #1a252f; transform: scale(0.98); }
 
 .user-card.is-banned { border-left-color: #d32f2f; background: #fffcfc; opacity: 0.8; }
+.user-card .uid-text { overflow-wrap: anywhere; }
+.user-search { margin-bottom: 16px; }
+.user-search label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 800; color: #333; }
+.user-search-row { display: flex; gap: 8px; }
+.user-search-row input { flex: 1; min-width: 0; padding: 12px; border: 1px solid #ccc; border-radius: 10px; font-size: 16px; background: #fff; }
 .avatar-box { border-radius: 50%; border: 2px solid #eee; }
 .status-badge { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; }
 .status-badge.active { background: #e8f5e9; color: #2e7d32; }
