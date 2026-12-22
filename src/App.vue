@@ -5,7 +5,7 @@
   <ResetPasswordScreen v-if="resetPasswordCode" :code="resetPasswordCode" @done="clearResetPasswordParam" />
 
   <!-- 服務介紹頁 -->
-  <Landing v-else-if="showLanding" @login-success="dismissLanding" />
+  <Landing v-else-if="showLanding" @login-success="dismissLanding" @guest-browse="dismissLanding" />
 
   <!-- 【修復1】移除了 @touchmove.prevent，釋放原生的滑動事件 -->
   <div v-else class="native-app-container">
@@ -50,13 +50,19 @@
       </nav>
     </header>
 
+    <!-- 訪客提示：auth 狀態確認後才顯示，避免已登入者閃一下 -->
+    <div v-if="authReady && !currentUser && ['radar', 'funnel', 'book'].includes(activeTab)" class="guest-banner">
+      <span>訪客瀏覽中，可先看商品與價格；聯絡賣家、下單、上架需要登入。</span>
+      <button class="guest-login-btn" @click="activeTab = 'user'">登入</button>
+    </div>
+
     <!-- 主內容區塊 -->
     <main class="main-stage" :class="{ 'has-dock': dockVisible }">
       <keep-alive>
-        <Home v-if="activeTab === 'radar'" />
-        <Funnel v-else-if="activeTab === 'funnel'" :search-query="searchQuery" @clear-search="searchQuery = ''" />
+        <Home v-if="activeTab === 'radar'" @require-login="goLogin" />
+        <Funnel v-else-if="activeTab === 'funnel'" :search-query="searchQuery" @clear-search="searchQuery = ''" @require-login="goLogin" />
         <Cam v-else-if="activeTab === 'camera'" @upload-success="activeTab = 'radar'" />
-        <Book v-else-if="activeTab === 'book'" :search-query="searchQuery" @clear-search="searchQuery = ''" />
+        <Book v-else-if="activeTab === 'book'" :search-query="searchQuery" @clear-search="searchQuery = ''" @require-login="goLogin" />
         <User v-else-if="activeTab === 'user'" :user="currentUser" @enter-admin="activeTab = 'admin'" />
         <Heart v-else-if="activeTab === 'heart'" @back-home="activeTab = 'radar'"/>
         <Mailbox v-else-if="activeTab === 'mailbox'" @back-home="activeTab = 'radar'" />
@@ -141,6 +147,10 @@ import IconUser from '@/assets/icons/user.svg?component';
 const activeTab = ref('radar');
 const searchQuery = ref('');
 const currentUser = ref(null);
+const authReady = ref(false);   // onAuthStateChanged 第一次回呼後才知道是不是真的訪客
+
+// 保護動作被擋下時導去「我的」登入頁（提示文字由各頁面先 toast 說明原因）
+const goLogin = () => { activeTab.value = 'user'; };
 
 // 功能選單（List.vue）：獨立於 activeTab，以覆蓋層呈現
 const showList = ref(false);
@@ -220,6 +230,7 @@ const markMailboxSeen = () => {
 
 onMounted(() => {
   onAuthStateChanged(auth, async (user) => {
+    authReady.value = true;
     if (user) {
       try {
         const userRef = doc(db, 'users', user.uid);
@@ -274,7 +285,7 @@ watch(activeTab, (tab) => {
 const navTabs = [
   { id: 'radar',  icon: IconRadar,  label: '首頁' },
   { id: 'funnel', icon: IconFunnel, label: '搜尋' },
-  { id: 'camera', icon: IconCamera, label: '賣東西' },
+  { id: 'camera', icon: IconCamera, label: '我要賣' },
   { id: 'book',   icon: IconBook,   label: '教科書' },
   { id: 'user',   icon: IconUser,   label: '我的' }
 ];
@@ -342,10 +353,21 @@ const onDockMove = (e) => {
   dragX.value = clampX(e.clientX - dragRectLeft - slotW() / 2);     // 水滴置中於指尖
 };
 
+// 切換分頁的守衛：「我要賣」（上架）是保護動作，訪客點選先要求登入，
+// 不讓訪客進到上架表單填完才被擋。Cam.vue 送出時另有一層登入檢查。
+const goTab = (id) => {
+  if (id === 'camera' && !auth.currentUser) {
+    toast("🔒 系統提示：\n上架商品需要先登入，登入後就能從「我要賣」發布喔！");
+    activeTab.value = 'user';
+    return;
+  }
+  activeTab.value = id;
+};
+
 const onDockUp = () => {
   if (isDragging.value) {
     const idx = previewIndex.value;            // 先取吸附目標再收拖曳狀態
-    if (idx !== -1) activeTab.value = navTabs[idx].id;
+    if (idx !== -1) goTab(navTabs[idx].id);
     isDragging.value = false;                  // 移除 .dragging → 彈簧動畫吸附到位
     suppressClick = true;                      // 擋掉拖曳結束後的殘餘 click
     setTimeout(() => { suppressClick = false; }, 300);
@@ -355,7 +377,7 @@ const onDockUp = () => {
 
 const onTabClick = (id) => {
   if (suppressClick) return;
-  activeTab.value = id;
+  goTab(id);
 };
 </script>
 
@@ -435,6 +457,18 @@ html, body, #app {
   padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; 
 }
 .icon-btn svg { width: 28px; height: 28px; color: #000; }
+
+/* 訪客提示條 */
+.guest-banner {
+  flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; background: rgba(47, 74, 58, 0.08);
+  font-size: 12px; font-weight: 700; color: #2f4a3a; line-height: 1.5;
+}
+.guest-banner span { flex: 1; }
+.guest-login-btn {
+  flex-shrink: 0; background: #2f4a3a; color: #fff; border: none;
+  border-radius: 999px; padding: 6px 16px; font-size: 12px; font-weight: 800; cursor: pointer;
+}
 
 /* 信箱未讀紅點 */
 .mailbox-btn { position: relative; }

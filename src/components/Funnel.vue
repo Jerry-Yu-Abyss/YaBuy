@@ -20,8 +20,8 @@
         <div 
           v-for="item in filteredProducts" 
           :key="item.id" 
-          class="grid-item" 
-          @click="openTrade(item)"
+          class="grid-item"
+          @click="detailProduct = item"
         >
           <div class="item-img-box" :style="{ backgroundColor: item.color }">
             <div v-if="isOwnProduct(item.sellerId)" class="own-product-tag">
@@ -48,9 +48,18 @@
       <div class="scroll-bottom-spacer"></div>
     </div>
     
-    <TradeModal 
-      v-if="selectedProduct" 
-      :product="selectedProduct" 
+    <!-- 商品詳情唯讀：訪客可看價格／介紹，按聯絡賣家／下單才要求登入 -->
+    <ProductDetail
+      v-if="detailProduct"
+      :product="detailProduct"
+      @close="detailProduct = null"
+      @trade="openTrade"
+      @require-login="requireLogin"
+    />
+
+    <TradeModal
+      v-if="selectedProduct"
+      :product="selectedProduct"
       @close="selectedProduct = null"
       @submit="handleTradeRequest"
     />
@@ -64,17 +73,19 @@ import { toast } from './toast.js';
 import { blockUnverifiedForTrade } from './verify.js';
 import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
 import TradeModal from './TradeModal.vue';
+import ProductDetail from './ProductDetail.vue';
 import { filterCategories } from './Categories.js';
 
 const props = defineProps({
   searchQuery: { type: String, default: '' }
 });
 
-const emit = defineEmits(['clear-search']);
+const emit = defineEmits(['clear-search', 'require-login']);
 
 // --- 狀態管理 ---
 const products = ref([]);
 const selectedProduct = ref(null);
+const detailProduct = ref(null);
 const selectedCategory = ref('全部'); // ✅ 預設為全部
 const categories = filterCategories; // ✅ 改用全站共用分類（含「全部」），避免各頁不一致
 let unsubscribe = null;
@@ -136,14 +147,22 @@ const resetFilters = () => {
   emit('clear-search');
 };
 
-// 🌟 修改：點擊商品前先檢查登入狀態
-const openTrade = async (product) => { 
+// 訪客在詳情頁按「登入後聯絡賣家／下單」：說明原因並導去登入頁
+const requireLogin = () => {
+  detailProduct.value = null;
+  toast("🔒 系統提示：\n聯絡賣家與下單需要先登入，登入後就能繼續喔！");
+  emit('require-login');
+};
+
+// 從商品詳情發起交易前才檢查登入狀態（瀏覽本身不擋）
+const openTrade = async (product) => {
   if (!auth.currentUser) {
-    toast("🔒 系統提示：\n請先前往右下角「會員」頁面登入，才能與賣家進行交易喔！");
+    requireLogin();
     return;
   }
   if (!(await blockUnverifiedForTrade(auth.currentUser, toast))) return;
-  selectedProduct.value = product; 
+  detailProduct.value = null;
+  selectedProduct.value = product;
 };
 
 const handleTradeRequest = async (tradeInfo) => {

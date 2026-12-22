@@ -2,10 +2,10 @@
   <div class="book-page-container" @touchmove.stop>
     <!-- 兩個模式共用下面那排學院／系所篩選，切換時篩選條件不會被洗掉 -->
     <div class="mode-switch">
-      <button class="mode-tab" :class="{ active: mode === 'browse' }" @click="mode = 'browse'">
+      <button class="mode-tab" :class="{ active: mode === 'browse' }" @click="setMode('browse')">
         📚 二手教科書
       </button>
-      <button class="mode-tab" :class="{ active: mode === 'wanted' }" @click="mode = 'wanted'">
+      <button class="mode-tab" :class="{ active: mode === 'wanted' }" @click="setMode('wanted')">
         🔍 書本徵求
       </button>
     </div>
@@ -71,8 +71,8 @@
         <div 
           v-for="book in filteredBooks" 
           :key="book.id" 
-          class="book-item" 
-          @click="openTrade(book)"
+          class="book-item"
+          @click="detailProduct = book"
         >
           <div class="book-cover-box" :style="{ backgroundColor: book.color || '#f1f0ee' }">
             <div v-if="isOwnProduct(book.sellerId)" class="own-product-tag">
@@ -101,9 +101,18 @@
       </template>
     </div>
 
-    <TradeModal 
-      v-if="selectedProduct" 
-      :product="selectedProduct" 
+    <!-- 商品詳情唯讀：訪客可看價格／介紹，按聯絡賣家／下單才要求登入 -->
+    <ProductDetail
+      v-if="detailProduct"
+      :product="detailProduct"
+      @close="detailProduct = null"
+      @trade="openTrade"
+      @require-login="requireLogin"
+    />
+
+    <TradeModal
+      v-if="selectedProduct"
+      :product="selectedProduct"
       @close="selectedProduct = null"
       @submit="handleTradeRequest"
     />
@@ -117,6 +126,8 @@ import { db, auth } from '@/firebase';
 import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
 import { subjectData } from './Subject.js'; 
 import TradeModal from './TradeModal.vue';
+import ProductDetail from './ProductDetail.vue';
+import { toast } from './toast.js';
 import BookRequests from './BookRequests.vue';
 import { blockUnverifiedForTrade } from './verify.js';
 
@@ -124,10 +135,24 @@ import { blockUnverifiedForTrade } from './verify.js';
 // 'wanted' = 書本徵求專區：自己貼出想要的書，有書的同學來應徵
 const mode = ref('browse');
 
+const emit = defineEmits(['require-login']);
+
+// 書本徵求是發布／應徵行為（且 book_requests 非公開讀取），訪客點選直接導登入；
+// 二手教科書瀏覽維持唯讀開放。
+const setMode = (next) => {
+  if (next === 'wanted' && !auth.currentUser) {
+    toast("🔒 系統提示：\n書本徵求需要先登入，登入後就能發布或應徵喔！");
+    emit('require-login');
+    return;
+  }
+  mode.value = next;
+};
+
 // --- 狀態管理 ---
 const books = ref([]);
 const loading = ref(true);
 const selectedProduct = ref(null);
+const detailProduct = ref(null);
 let unsubscribe = null;
 
 const selectedCollege = ref('全部');
@@ -203,13 +228,22 @@ const selectDept = (d) => {
   selectedSubject.value = d.subjects?.[0] || '';
 };
 
-const openTrade = async (product) => { 
+// 訪客在詳情頁按「登入後聯絡賣家／下單」：說明原因並導去登入頁
+const requireLogin = () => {
+  detailProduct.value = null;
+  toast("🔒 系統提示：\n聯絡賣家與下單需要先登入，登入後就能繼續喔！");
+  emit('require-login');
+};
+
+// 從商品詳情發起交易前才檢查登入狀態（瀏覽本身不擋）
+const openTrade = async (product) => {
   if (!auth.currentUser) {
-    alert("🔒 系統提示：\n請先前往右下角「會員」頁面登入，才能與賣家進行交易喔！");
+    requireLogin();
     return;
   }
   if (!(await blockUnverifiedForTrade(auth.currentUser, (msg) => alert(msg)))) return;
-  selectedProduct.value = product; 
+  detailProduct.value = null;
+  selectedProduct.value = product;
 };
 
 const handleTradeRequest = async (tradeInfo) => {

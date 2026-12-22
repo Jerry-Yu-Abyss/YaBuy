@@ -37,6 +37,10 @@
             <svg class="g-icon" viewBox="0 0 24 24" width="18" height="18"><path fill="#fff" d="M21.35 11.1H12v2.9h5.35c-.5 2.5-2.6 3.9-5.35 3.9a6 6 0 1 1 0-12c1.5 0 2.9.55 4 1.45l2.15-2.15A9 9 0 1 0 12 21c5.2 0 8.7-3.65 8.7-8.8 0-.4-.05-.75-.35-1.1z"/></svg>
             {{ loggingIn ? '登入中…' : 'Google 登入，開始逛' }}
           </button>
+          <!-- 訪客唯讀瀏覽：先看商品／價格／分類，聯絡賣家、下單、上架時才要求登入 -->
+          <button class="cta-guest" type="button" @click="$emit('guest-browse')">
+            先逛逛，不登入
+          </button>
           <a class="cta-sub" href="#pwa">如何安裝到手機 ↓</a>
         </div>
         <button class="email-entry" type="button" @click="openEmailModal">
@@ -199,6 +203,9 @@
       <button class="cta-main big" @click="handleGoogleLogin" :disabled="loggingIn">
         {{ loggingIn ? '登入中…' : '用 Google 登入 YaBuy' }}
       </button>
+      <button class="cta-guest center" type="button" @click="$emit('guest-browse')">
+        先逛逛，不登入
+      </button>
       <button class="email-entry center" type="button" @click="openEmailModal">
         或使用電子郵件登入 / 註冊
       </button>
@@ -275,7 +282,7 @@ import { auth, googleProvider, db, functions } from '@/firebase';
 import { resolveVerifyStatus, isVerified, sendVerificationThrottled } from './verify.js';
 import { suggestEmailDomain, emailsMatch } from './emailCheck.js';
 
-const emit = defineEmits(['login-success']);
+const emit = defineEmits(['login-success', 'guest-browse']);
 
 // 🌟 尚未登入也看得到的信任指標（同學數／已循環商品數）。
 // 這裡「不能」直接 getDocs(collection(db,'users'/'orders'))——firestore.rules
@@ -597,6 +604,16 @@ onUnmounted(() => { io?.disconnect(); if (raf) cancelAnimationFrame(raf); });
 .cta-main.big { font-size: 17px; padding: 18px 34px; }
 .cta-sub { font-size: 14px; font-weight: 700; color: var(--ink); opacity: .7; text-decoration: none; }
 .cta-sub:hover { opacity: 1; }
+/* 訪客入口：與登入主按鈕同級可見，但視覺次一階，不搶登入轉換 */
+.cta-guest {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.55); color: var(--ink);
+  border: 2px solid rgba(47,74,58,.35); border-radius: 16px;
+  padding: 13px 24px; font-size: 15px; font-weight: 800; cursor: pointer;
+  transition: .2s; font-family: inherit;
+}
+.cta-guest:hover { transform: translateY(-2px); border-color: rgba(47,74,58,.6); }
+.cta-guest.center { display: flex; margin: 16px auto 0; }
 .login-error { margin-top: 14px; font-size: 13px; font-weight: 700; color: #b3423a; }
 
 /* 統計條：壓在漂浮卡下方的基座，刻意不浮動、不加圖示，維持一整條的乾淨感 */

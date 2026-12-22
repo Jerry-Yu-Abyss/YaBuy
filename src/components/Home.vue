@@ -110,6 +110,8 @@ import IconThumbsDown from '@/assets/icons/thumbs-down.svg?component';
 import TradeModal from './TradeModal.vue';
 import AdCard from './AdCard.vue';
 
+const emit = defineEmits(['require-login']);
+
 // --- 狀態管理 ---
 const selectedProduct = ref(null);
 const loading = ref(true);
@@ -199,9 +201,11 @@ const pickNextAd = (excludeThisPass) => {
   return null;
 };
 
-const requireLogin = () => {
+// 保護動作（收藏／聯絡賣家／下單）才擋登入；瀏覽與左滑略過是唯讀行為，訪客可做。
+const requireLogin = (action = '與商品進行互動') => {
   if (!auth.currentUser) {
-    toast("🔒 系統提示：\n請先前往右下角「會員」頁面登入，才能與商品進行互動喔！");
+    toast(`🔒 系統提示：\n${action}需要先登入，登入後就能繼續喔！`);
+    emit('require-login');
     return false;
   }
   return true;
@@ -361,7 +365,8 @@ const addToFavorites = async (product) => {
 };
 
 const swipeCard = (dir) => {
-  if (!requireLogin()) return;
+  // 右滑＝加入收藏（寫入 favorites），訪客擋下；左滑只是略過看下一張，訪客可瀏覽。
+  if (dir === 'like' && !requireLogin('收藏商品')) return;
 
   const currentItem = cardStack.value[0];
   if (!currentItem) return;
@@ -419,8 +424,8 @@ onMounted(() => {
 });
 onUnmounted(() => { unsubscribeProducts?.(); unsubscribeFavorites?.(); unsubscribeAds?.(); });
 
-const openTrade = async (item) => { 
-  if (!requireLogin()) return;
+const openTrade = async (item) => {
+  if (!requireLogin('聯絡賣家與下單')) return;
   if (!(await blockUnverifiedForTrade(auth.currentUser, toast))) return;
   selectedProduct.value = item; 
 };
@@ -441,9 +446,9 @@ const handleTradeRequest = async (tradeInfo) => {
   }
 };
 
-const handleTouchStart = (e) => { 
-  if (!requireLogin()) return; 
-  touch.startX = e.touches[0].clientX; 
+const handleTouchStart = (e) => {
+  // 不在觸摸起點擋訪客：左滑瀏覽要能動，右滑收藏在 swipeCard 才檢查登入。
+  touch.startX = e.touches[0].clientX;
   touch.isMoving = true; 
 };
 
