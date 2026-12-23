@@ -341,14 +341,19 @@ const onDockDown = (e) => {
   dragMenuW.value = rect.width;
   dragStartX = e.clientX;
   dragArmed = true;
-  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* 舊瀏覽器忽略 */ }
+  // 不在按下時就 setPointerCapture：capture 會把後續 pointerup/click 改派到容器，
+  // 子元素 .nav-tab 的 @click 永遠收不到（滑鼠點擊底欄無反應的根因）。
+  // 改為拖曳確立後才 capture（見 onDockMove），輕點的 click 正常派發給分頁按鈕。
 };
 
 const onDockMove = (e) => {
   if (!dragArmed) return;
+  if (e.buttons === 0) { dragArmed = false; return; }  // 按下後移出容器才放開：pointerup 不會送達，解除武裝避免 hover 誤觸拖曳
   if (!isDragging.value) {
     if (Math.abs(e.clientX - dragStartX) < DRAG_THRESHOLD) return;  // 還在輕點容差內
     isDragging.value = true;    // 超過閾值 → 確立為拖曳
+    // 拖曳確立後才 capture，確保移出容器也能追蹤到 pointerup；輕點不 capture 以免吃掉 click
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* 舊瀏覽器忽略 */ }
   }
   dragX.value = clampX(e.clientX - dragRectLeft - slotW() / 2);     // 水滴置中於指尖
 };
