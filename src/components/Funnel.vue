@@ -12,11 +12,16 @@
           :class="{ active: selectedCategory === cat }"
           @click="selectedCategory = cat"
         >
-          {{ cat }}
+          {{ categoryIcon(cat) }} {{ cat }}
         </div>
       </div>
       
-      <div class="product-grid" v-if="filteredProducts.length > 0">
+      <!-- 載入骨架：先看到版面形狀，不用盯著空白等 -->
+      <div class="product-grid" v-if="loading">
+        <div v-for="n in 6" :key="n" class="grid-item skeleton"><div class="item-img-box sk"></div><div class="item-info"><div class="sk sk-line w60"></div><div class="sk sk-line w90"></div></div></div>
+      </div>
+
+      <div class="product-grid" v-else-if="filteredProducts.length > 0">
         <div 
           v-for="item in filteredProducts" 
           :key="item.id" 
@@ -28,21 +33,32 @@
               我的商品
             </div>
             
-            <img v-if="item.url" :src="item.url" class="item-img" />
+            <img v-if="item.url" :src="item.url" class="item-img" loading="lazy" />
+            <div v-else class="item-img-placeholder">{{ categoryIcon(item.category) }}</div>
+            <span v-if="isNewProduct(item.createdAt)" class="new-tag">✨ 新上架</span>
+            <button
+              class="fav-btn" :class="{ faved: favoriteIds.has(item.id), pop: poppingId === item.id }"
+              :aria-label="favoriteIds.has(item.id) ? '已收藏' : '收藏這件商品'"
+              @click.stop="toggleFavorite(item)"
+            >♥</button>
           </div>
           <div class="item-info">
             <div class="item-price">${{ item.price }}</div>
             <div class="item-name">{{ item.name }}</div>
-            <div class="item-cat-tag">{{ item.category }}</div>
+            <div class="item-meta">
+              <span class="item-cat-tag">{{ categoryIcon(item.category) }} {{ item.category }}</span>
+              <span v-if="relativeTime(item.createdAt)" class="item-time">{{ relativeTime(item.createdAt) }}</span>
+            </div>
           </div>
         </div>
       </div>
 
       <div v-else class="search-empty">
         <div class="empty-icon">🔍</div>
-        <p v-if="searchQuery">找不到「{{ searchQuery }}」相關商品</p>
-        <p v-else>目前此分類下沒有商品</p>
-        <button class="clear-hint-btn" @click="resetFilters">重置篩選</button>
+        <p class="empty-title" v-if="searchQuery">找不到「{{ searchQuery }}」</p>
+        <p class="empty-title" v-else>這個分類還沒有商品</p>
+        <p class="empty-sub">換個分類逛逛，或看看全部商品</p>
+        <button class="clear-hint-btn" @click="resetFilters">✨ 看全部商品</button>
       </div>
       
       <div class="scroll-bottom-spacer"></div>
@@ -75,6 +91,7 @@ import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp 
 import TradeModal from './TradeModal.vue';
 import ProductDetail from './ProductDetail.vue';
 import { filterCategories } from './Categories.js';
+import { categoryIcon, relativeTime, isNewProduct } from './productMeta.js';
 
 const props = defineProps({
   searchQuery: { type: String, default: '' }
@@ -87,6 +104,10 @@ const products = ref([]);
 const selectedProduct = ref(null);
 const detailProduct = ref(null);
 const selectedCategory = ref('全部'); // ✅ 預設為全部
+const loading = ref(true);
+const favoriteIds = ref(new Set());
+const poppingId = ref(null);
+let unsubscribeFav = null;
 const categories = filterCategories; // ✅ 改用全站共用分類（含「全部」），避免各頁不一致
 let unsubscribe = null;
 
@@ -108,17 +129,60 @@ onMounted(() => {
     unsubscribe = onSnapshot(q, (snapshot) => {
       const cloudData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       products.value = cloudData;
+      loading.value = false;
     }, (error) => {
       console.error("[Funnel] Firestore 監聽錯誤：", error);
+      loading.value = false;
     });
   } catch (err) {
     console.error("[Funnel] 啟動連線失敗：", err);
+    loading.value = false;
+  }
+
+  // 收藏狀態（愛心亮不亮）：登入者才有，訪客按愛心會被導去登入
+  if (auth.currentUser) {
+    const qFav = query(collection(db, 'favorites'), where('userId', '==', auth.currentUser.uid));
+    unsubscribeFav = onSnapshot(qFav, (snap) => {
+      favoriteIds.value = new Set(snap.docs.map(d => d.data().productId));
+    }, () => {});
   }
 });
 
 onUnmounted(() => {
   if (unsubscribe) unsubscribe();
+  if (unsubscribeFav) unsubscribeFav();
 });
+
+// 照片流愛心：一按就收藏（跟 IG 一樣），不用先進詳情頁
+const toggleFavorite = async (item) => {
+  if (!auth.currentUser) {
+    toast('🔒 收藏需要先登入，登入後就能把喜歡的存起來喔！');
+    emit('require-login');
+    return;
+  }
+  if (favoriteIds.value.has(item.id)) { toast('♥ 已在你的喜愛清單裡'); return; }
+  poppingId.value = item.id;
+  setTimeout(() => { poppingId.value = null; }, 600);
+  favoriteIds.value = new Set([...favoriteIds.value, item.id]); // 先亮愛心，寫入失敗再還原
+  try {
+    await addDoc(collection(db, 'favorites'), {
+      userId: auth.currentUser.uid,
+      productId: item.id,
+      name: item.name,
+      price: item.price,
+      url: item.url || '',
+      color: item.color || '#acc6b1',
+      sellerId: item.sellerId || '',
+      sellerName: item.sellerName || '校園賣家',
+      createdAt: serverTimestamp()
+    });
+    toast('♥ 已收藏，在「我的 → 喜愛」看得到');
+  } catch (e) {
+    console.error('[Funnel] 收藏失敗：', e);
+    const next = new Set(favoriteIds.value); next.delete(item.id); favoriteIds.value = next;
+    toast('收藏失敗，請稍後再試。');
+  }
+};
 
 // --- ✅ 核心過濾邏輯 ---
 const filteredProducts = computed(() => {
@@ -227,13 +291,38 @@ const handleTradeRequest = async (tradeInfo) => {
   display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2;-webkit-box-orient: vertical; overflow: hidden; 
   line-height: 1.4; height: 2.8em; 
 }
+.item-meta { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 .item-cat-tag {
-  display: inline-block; margin-top: 8px; font-size: 9px; 
-  background: #f1f0ee; color: #999; padding: 2px 8px; border-radius: 6px; font-weight: 800;
+  display: inline-block; font-size: 10px;
+  background: #eef3e8; color: #2f4a3a; padding: 3px 8px; border-radius: 999px; font-weight: 800;
 }
+.item-time { font-size: 10px; color: #aaa; font-weight: 700; }
+.item-img-placeholder { width: 100%; height: 100%; display: grid; place-items: center; font-size: 44px; }
+.new-tag {
+  position: absolute; bottom: 8px; left: 8px; z-index: 5;
+  background: rgba(207,132,125,0.95); color: #fff; font-size: 10px; font-weight: 900;
+  padding: 4px 9px; border-radius: 999px;
+}
+.fav-btn {
+  position: absolute; top: 8px; right: 8px; z-index: 6;
+  width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer;
+  background: rgba(255,255,255,0.92); color: #ccc; font-size: 19px; line-height: 1;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.14); transition: transform 0.15s, color 0.15s;
+}
+.fav-btn:active { transform: scale(0.85); }
+.fav-btn.faved { color: #e86a92; }
+.fav-btn.pop { animation: favPop 0.6s cubic-bezier(0.17, 0.89, 0.32, 1.28); }
+@keyframes favPop { 0% { transform: scale(1); } 35% { transform: scale(1.45) rotate(-12deg); } 65% { transform: scale(1.15) rotate(6deg); } 100% { transform: scale(1); } }
+.skeleton { pointer-events: none; }
+.sk { background: linear-gradient(100deg, #e8ece2 40%, #f4f6ef 50%, #e8ece2 60%); background-size: 200% 100%; animation: skShine 1.3s infinite; }
+.sk-line { height: 13px; border-radius: 6px; margin-bottom: 8px; }
+.sk-line.w60 { width: 60%; } .sk-line.w90 { width: 90%; }
+@keyframes skShine { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+.empty-title { font-size: 17px; font-weight: 900; color: #2f4a3a; margin: 0 0 6px; }
+.empty-sub { font-size: 13px; font-weight: 700; color: #999; margin: 0; }
 
 .search-empty { text-align: center; padding: 60px 20px; color: #5a6350; }
 .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
-.clear-hint-btn { background: #333; color: #fff; border: none; padding: 8px 20px; border-radius: 999px; font-weight: 700; margin-top: 15px; }
+.clear-hint-btn { background: #333; color: #fff; border: none; padding: 12px 24px; border-radius: 999px; font-weight: 800; font-size: 14px; margin-top: 18px; cursor: pointer; }
 .scroll-bottom-spacer { height: 40px; }
 </style>

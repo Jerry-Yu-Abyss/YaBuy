@@ -16,9 +16,19 @@
           <h3 class="detail-name">{{ product.name || '未命名商品' }}</h3>
           <span class="detail-price">${{ product.price }}</span>
         </div>
-        <span v-if="product.category" class="detail-cat">{{ product.category }}</span>
+        <div class="detail-meta">
+          <span v-if="product.category" class="detail-cat">{{ categoryIcon(product.category) }} {{ product.category }}</span>
+          <span v-if="relativeTime(product.createdAt)" class="detail-time">🕐 {{ relativeTime(product.createdAt) }}</span>
+          <span v-if="isNewProduct(product.createdAt)" class="detail-new">✨ 新上架</span>
+        </div>
         <p class="detail-desc">{{ product.desc || '這名賣家很懶，什麼都沒寫...' }}</p>
-        <p class="detail-note">面交全程只以買家／賣家相稱，不顯示姓名；時間限 06:00–18:00、地點限校園公共場所。</p>
+        <!-- 安全規則徽章：規則不變，換成一眼看懂的圖示列（原本是一段小字） -->
+        <div class="safety-badges" aria-label="面交安全規則">
+          <span class="safety-badge">🕶️ 不顯示姓名</span>
+          <span class="safety-badge">🕕 06:00–18:00</span>
+          <span class="safety-badge">📍 校園公共場所</span>
+          <span class="safety-badge">🗑️ 對話 24 小時後清除</span>
+        </div>
       </div>
 
       <footer class="detail-footer">
@@ -37,6 +47,7 @@
 import { computed, onMounted, onUnmounted } from 'vue';
 import { auth } from '@/firebase';
 import { registerModalOpen, registerModalClose } from './modalState.js';
+import { categoryIcon, relativeTime, isNewProduct } from './productMeta.js';
 
 // 彈窗掛載＝開啟，卸載＝關閉；App.vue 讀共享計數器收起底部選單（同 TradeModal）。
 onMounted(registerModalOpen);
@@ -67,9 +78,13 @@ const isGuest = computed(() => !auth.currentUser);
 .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .detail-name { margin: 0; font-size: 20px; font-weight: 850; color: #1a1a1a; line-height: 1.35; }
 .detail-price { font-size: 22px; font-weight: 900; color: #2f4a3a; white-space: nowrap; }
-.detail-cat { align-self: flex-start; font-size: 11px; font-weight: 800; background: #f1f0ee; color: #666; padding: 4px 10px; border-radius: 999px; }
+.detail-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.detail-cat { font-size: 12px; font-weight: 800; background: #eef3e8; color: #2f4a3a; padding: 5px 11px; border-radius: 999px; }
+.detail-time { font-size: 12px; font-weight: 700; background: #f1f0ee; color: #888; padding: 5px 11px; border-radius: 999px; }
+.detail-new { font-size: 12px; font-weight: 900; background: #fbeae8; color: #cf847d; padding: 5px 11px; border-radius: 999px; }
+.safety-badges { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+.safety-badge { font-size: 12px; font-weight: 800; color: #2f4a3a; background: #f6f8f4; border: 1.5px solid #dde8d4; padding: 7px 11px; border-radius: 999px; }
 .detail-desc { margin: 0; font-size: 14px; line-height: 1.8; color: #444; white-space: pre-wrap; word-break: break-word; }
-.detail-note { margin: 0; font-size: 12px; line-height: 1.7; color: #999; }
 
 .detail-footer { flex-shrink: 0; }
 .detail-cta { width: 100%; height: 56px; background: #333; color: #fff; border: none; border-radius: 18px; font-size: 16px; font-weight: 850; cursor: pointer; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
