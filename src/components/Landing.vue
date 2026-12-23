@@ -89,6 +89,41 @@
       </div>
     </section>
 
+
+    <!-- 即時商品流：訪客第一眼就看到真商品，不用先讀介紹。
+         點任何一張卡直接以訪客身分進站逛（唯讀），登入才聯絡／下單／上架。 -->
+    <section v-if="feedProducts.length" class="section feed-section">
+      <p class="sec-eyebrow">正在校園流動</p>
+      <h2 class="sec-title">現在就有人在賣 👇</h2>
+      <div class="feed-chips">
+        <button
+          v-for="cat in feedCategories" :key="cat"
+          class="feed-chip" :class="{ active: feedCategory === cat }"
+          @click="feedCategory = cat"
+        >{{ categoryIcon(cat) }} {{ cat }}</button>
+      </div>
+      <div class="feed-grid">
+        <button
+          v-for="item in visibleFeed" :key="item.id"
+          class="feed-card" @click="$emit('guest-browse')"
+        >
+          <span class="feed-img-box" :style="{ backgroundColor: item.color || '#f1f0ee' }">
+            <img v-if="item.url" :src="item.url" class="feed-img" loading="lazy" :alt="item.name || '商品圖片'" />
+            <span v-else class="feed-img-placeholder">{{ categoryIcon(item.category) }}</span>
+            <span v-if="isNewProduct(item.createdAt)" class="feed-new">✨ 新上架</span>
+          </span>
+          <span class="feed-info">
+            <span class="feed-price">${{ item.price }}</span>
+            <span class="feed-name">{{ item.name || '未命名商品' }}</span>
+            <span class="feed-meta">{{ categoryIcon(item.category) }} {{ item.category }}<template v-if="relativeTime(item.createdAt)"> · {{ relativeTime(item.createdAt) }}</template></span>
+          </span>
+        </button>
+      </div>
+      <button class="cta-guest center feed-more" type="button" @click="$emit('guest-browse')">
+        👀 進去逛全部商品
+      </button>
+    </section>
+
     <!-- 理念 -->
     <section class="section reveal">
       <p class="sec-eyebrow">我們相信</p>
@@ -276,7 +311,9 @@ import {
   sendPasswordResetEmail,
   fetchSignInMethodsForEmail
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, query, where, orderBy, limit, onSnapshot } from 'firebase/firestore';
+import { categoryIcon, relativeTime, isNewProduct } from './productMeta.js';
+import { filterCategories } from './Categories.js';
 import { httpsCallable } from 'firebase/functions';
 import { auth, googleProvider, db, functions } from '@/firebase';
 import { resolveVerifyStatus, isVerified, sendVerificationThrottled } from './verify.js';
@@ -291,6 +328,28 @@ const emit = defineEmits(['login-success', 'guest-browse']);
 // 看到的原始資料。改呼叫 getPublicStats：伺服器端用 count() 聚合查詢算好
 // 才回傳，任何人呼叫都只會拿到這兩個數字，沒有第三種資料可以被挖出來。
 const publicStats = ref(null);
+
+// 即時商品流：products 本來就開放未登入讀取（訪客唯讀瀏覽），
+// 這裡只讀最新 24 件做首頁照片流；讀不到就整段不顯示，不留空殼。
+const feedProducts = ref([]);
+const feedCategory = ref('全部');
+const feedCategories = filterCategories;
+const visibleFeed = computed(() => {
+  const list = feedCategory.value === '全部'
+    ? feedProducts.value
+    : feedProducts.value.filter(p => p.category === feedCategory.value);
+  return list.slice(0, 8);
+});
+let unsubFeed = null;
+onMounted(() => {
+  const q = query(collection(db, 'products'), where('status', '==', 'active'), orderBy('createdAt', 'desc'), limit(24));
+  unsubFeed = onSnapshot(q, (snap) => {
+    // 本機快取的空快照先到時不要蓋掉已顯示的商品，避免照片流閃一下消失
+    if (snap.metadata.fromCache && snap.empty && feedProducts.value.length) return;
+    feedProducts.value = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.category !== '教科書');
+  }, () => { feedProducts.value = []; });
+});
+onUnmounted(() => unsubFeed?.());
 onMounted(async () => {
   try {
     const fn = httpsCallable(functions, 'getPublicStats');
@@ -765,6 +824,40 @@ onUnmounted(() => { io?.disconnect(); if (raf) cancelAnimationFrame(raf); });
 .reveal.in { opacity: 1; transform: none; }
 
 /* ── RWD：平板 ── */
+
+/* ── 即時商品流（訪客第一眼的照片流） ── */
+.feed-section { padding-top: 10px; }
+.feed-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 14px; scrollbar-width: none; }
+.feed-chips::-webkit-scrollbar { display: none; }
+.feed-chip {
+  flex-shrink: 0; padding: 9px 16px; border-radius: 999px; cursor: pointer;
+  background: rgba(255,255,255,0.65); border: 1.5px solid rgba(47,74,58,0.14);
+  font-size: 13px; font-weight: 800; color: #5a6350; transition: 0.2s;
+}
+.feed-chip.active { background: #2f4a3a; color: #fff; border-color: #2f4a3a; transform: scale(1.05); }
+.feed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 700px) { .feed-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.feed-card {
+  text-align: left; background: #fff; border: none; cursor: pointer; padding: 0;
+  border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 6px 20px rgba(47,74,58,0.10); transition: transform 0.18s;
+  font-family: inherit;
+}
+.feed-card:active { transform: scale(0.96); }
+.feed-img-box { position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; display: block; }
+.feed-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.feed-img-placeholder { width: 100%; height: 100%; display: grid; place-items: center; font-size: 46px; }
+.feed-new {
+  position: absolute; bottom: 8px; left: 8px;
+  background: rgba(207,132,125,0.95); color: #fff; font-size: 10px; font-weight: 900;
+  padding: 4px 9px; border-radius: 999px;
+}
+.feed-info { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px 13px; }
+.feed-price { font-size: 17px; font-weight: 900; color: #2f4a3a; }
+.feed-name { font-size: 12px; font-weight: 700; color: #555; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.feed-meta { font-size: 10px; font-weight: 800; color: #9aa58f; }
+.feed-more { margin: 22px auto 0; display: block; }
+
 @media (max-width: 820px) {
   .hero { grid-template-columns: 1fr; padding-top: 120px; text-align: left; }
   .hero-cards { height: 300px; margin-top: 6px; }

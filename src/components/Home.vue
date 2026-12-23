@@ -40,7 +40,7 @@
           />
         </div>
 
-        <div v-else class="unified-card">
+        <div v-else class="unified-card" @click="onCardTap(item, index)">
           <div class="card-top-img" :style="{ backgroundColor: item.color || '#f1f0ee' }">
             <img v-if="item.url" :src="item.url" class="full-img" />
             <div v-else class="img-placeholder">Product Image</div>
@@ -49,7 +49,14 @@
               <span class="pulse-dot"></span> NEW
             </div>
 
-            <div v-if="item.category" class="category-tag">{{ item.category }}</div>
+            <div v-if="item.category" class="category-tag">{{ categoryIcon(item.category) }} {{ item.category }}</div>
+            <div v-if="relativeTime(item.createdAt)" class="time-tag">🕐 {{ relativeTime(item.createdAt) }}</div>
+
+            <!-- 滑動印章：拖卡時即時顯示會發生什麼事，不用猜 -->
+            <template v-if="index === 0">
+              <span class="swipe-stamp stamp-like" :style="{ opacity: stampOpacity('like') }">♥ 收藏</span>
+              <span class="swipe-stamp stamp-nope" :style="{ opacity: stampOpacity('dislike') }">✕ 略過</span>
+            </template>
           </div>
 
           <div class="card-bottom-info">
@@ -66,27 +73,40 @@
             </div>
 
             <div class="action-row">
-              <div class="vote-btn dislike" @click.stop="swipeCard('dislike')">
-                <IconThumbsDown />
-              </div>
-              <div class="vote-btn like" @click.stop="swipeCard('like')">
-                <IconThumbsUp />
-              </div>
+              <button class="vote-btn dislike" aria-label="略過這件商品" @click.stop="swipeCard('dislike')">
+                <span class="vote-icon">✕</span><span class="vote-label">略過</span>
+              </button>
+              <button class="vote-btn like" :class="{ bursting: heartBurst }" aria-label="收藏這件商品" @click.stop="swipeCard('like')">
+                <span class="vote-icon">♥</span><span class="vote-label">收藏</span>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       <div v-if="cardStack.length === 0 && !loading" class="empty-hint">
-        <div class="empty-icon">☕</div>
-        <p>目前沒有更多推薦商品<br>稍後再回來看看吧！</p>
-        
-        <button class="reset-seen-btn" @click="resetSeen">
-          ↺ 重新探索商品
-        </button>
+        <div class="empty-icon">🎉</div>
+        <p class="empty-title">都看完啦！</p>
+        <p class="empty-sub">新商品隨時上架，回來就有新發現</p>
+        <button class="reset-seen-btn" @click="resetSeen">↺ 重新探索商品</button>
+        <button class="empty-search-btn" @click="$emit('go-search')">🔍 去搜尋逛逛</button>
       </div>
 
-      <TradeModal 
+      <!-- 首次手勢示範：卡片自己示範一次左右滑，看懂就消失 -->
+      <div v-if="showSwipeHint && cardStack.length > 0" class="swipe-hint" @click="dismissSwipeHint">
+        <div class="hint-labels"><span>👈 左滑略過</span><span>右滑收藏 👉</span></div>
+        <div class="hint-sub">點卡片看詳情 · 點任意處開始</div>
+      </div>
+
+      <ProductDetail
+        v-if="detailProduct"
+        :product="detailProduct"
+        @close="detailProduct = null"
+        @trade="openTradeFromDetail"
+        @require-login="requireLoginFromDetail"
+      />
+
+      <TradeModal
         v-if="selectedProduct" 
         :product="selectedProduct" 
         @close="selectedProduct = null"
@@ -105,15 +125,41 @@ import { blockUnverifiedForTrade } from './verify.js';
 import { onAuthStateChanged } from 'firebase/auth'; 
 import { collection, query, where, onSnapshot, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
 import IconSend from '@/assets/icons/send.svg?component';
-import IconThumbsUp from '@/assets/icons/thumbs-up.svg?component';
-import IconThumbsDown from '@/assets/icons/thumbs-down.svg?component';
 import TradeModal from './TradeModal.vue';
+import ProductDetail from './ProductDetail.vue';
+import { categoryIcon, relativeTime, isNewProduct as isNew } from './productMeta.js';
 import AdCard from './AdCard.vue';
 
-const emit = defineEmits(['require-login']);
+const emit = defineEmits(['require-login', 'go-search']);
 
 // --- 狀態管理 ---
 const selectedProduct = ref(null);
+const detailProduct = ref(null);
+const heartBurst = ref(false);
+
+// 首次進首頁的手勢示範（看過一次就不再出現）
+const showSwipeHint = ref(false);
+try { showSwipeHint.value = localStorage.getItem('yabuy_swipe_hint') !== '1'; } catch (e) { showSwipeHint.value = true; }
+const dismissSwipeHint = () => {
+  showSwipeHint.value = false;
+  try { localStorage.setItem('yabuy_swipe_hint', '1'); } catch (e) { /* ignore */ }
+};
+
+// 拖卡印章濃度：拖越遠、印章越實（跟 IG/Tinder 一樣的即時回饋）
+const stampOpacity = (dir) => {
+  const x = touch.x;
+  if (dir === 'like') return Math.min(Math.max(x / 90, 0), 1);
+  return Math.min(Math.max(-x / 90, 0), 1);
+};
+
+// 點卡片開詳情；拖曳放開後的 click 不算（位移過大視為滑卡）
+let downX = 0;
+const onCardTap = (item, index) => {
+  if (index !== 0 || Math.abs(touch.x) > 8) return;
+  detailProduct.value = item;
+};
+const openTradeFromDetail = (product) => { detailProduct.value = null; openTrade(product); };
+const requireLoginFromDetail = () => { detailProduct.value = null; requireLogin('聯絡賣家與下單'); };
 const loading = ref(true);
 const cardStack = ref([]); 
 const touch = reactive({ x: 0, startX: 0, isMoving: false });
@@ -308,7 +354,7 @@ const resetSeen = () => {
   updateCardStack(auth.currentUser);
   
   if (cardStack.value.length === 0) {
-    toast("⚠️ 系統提示：沒有更多卡片了！\n因為您左滑的商品已全部重置，剩下的可能都是您自己的商品，或是已被您『加入喜愛清單』的商品！");
+    toast("🎉 都看完啦！剩下的可能是你自己的或已收藏的商品");
   } else {
     console.log("✅ [YaBuy] 重置成功，補回卡片:", cardStack.value.length, "張");
   }
@@ -341,10 +387,7 @@ const initDataSync = (user) => {
   }
 };
 
-const isNewProduct = (createdAt) => {
-  if (!createdAt) return false;
-  return (new Date() - createdAt.toDate()) / (1000 * 60 * 60) < 24;
-};
+const isNewProduct = isNew;
 
 const addToFavorites = async (product) => {
   const user = auth.currentUser;
@@ -395,7 +438,11 @@ const swipeCard = (dir) => {
   swipedProductCount.value++;
   try { localStorage.setItem('YaBuy_AdSwipedCount', String(swipedProductCount.value)); } catch (e) { /* 忽略儲存失敗 */ }
 
-  if (dir === 'like') addToFavorites(currentItem);
+  if (dir === 'like') {
+    addToFavorites(currentItem);
+    heartBurst.value = true;
+    setTimeout(() => { heartBurst.value = false; }, 650);
+  }
   touch.x = dir === 'like' ? 1000 : -1000;
 
   setTimeout(() => {
@@ -449,7 +496,9 @@ const handleTradeRequest = async (tradeInfo) => {
 const handleTouchStart = (e) => {
   // 不在觸摸起點擋訪客：左滑瀏覽要能動，右滑收藏在 swipeCard 才檢查登入。
   touch.startX = e.touches[0].clientX;
-  touch.isMoving = true; 
+  downX = e.touches[0].clientX;
+  touch.isMoving = true;
+  if (showSwipeHint.value) dismissSwipeHint();
 };
 
 const handleTouchMove = (e) => {
@@ -591,20 +640,54 @@ const getCardStyle = (index) => {
   100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(207, 132, 125, 0); }
 }
 
-.category-tag { 
-  position: absolute; top: 20px; left: 20px; 
-  background: rgba(255,255,255,0.9); padding: 4px 12px; 
-  border-radius: 12px; font-size: 10px; font-weight: 800; color: #333; 
+.category-tag {
+  position: absolute; top: 20px; left: 20px;
+  background: rgba(255,255,255,0.92); padding: 5px 12px;
+  border-radius: 999px; font-size: 12px; font-weight: 800; color: #2f4a3a;
 }
+.time-tag {
+  position: absolute; bottom: 14px; left: 16px;
+  background: rgba(0,0,0,0.45); color: #fff; padding: 4px 10px;
+  border-radius: 999px; font-size: 11px; font-weight: 700;
+}
+.swipe-stamp {
+  position: absolute; top: 64px; z-index: 11; pointer-events: none;
+  font-size: 20px; font-weight: 900; padding: 4px 14px;
+  border: 3px solid currentColor; border-radius: 12px; background: rgba(255,255,255,0.85);
+}
+.stamp-like { right: 18px; color: #5a9461; transform: rotate(10deg); }
+.stamp-nope { left: 18px; color: #cf847d; transform: rotate(-10deg); }
 
 .action-row { display: flex; justify-content: space-around; padding-bottom: 5px; }
-.vote-btn { 
-  width: 54px; height: 54px; border-radius: 50%; 
-  display: flex; justify-content: center; align-items: center; 
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.2s; color: #fff; 
+.vote-btn {
+  min-width: 104px; height: 54px; border-radius: 999px; border: none; cursor: pointer;
+  display: flex; justify-content: center; align-items: center; gap: 7px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.12); transition: transform 0.15s; color: #fff;
+  font-size: 15px; font-weight: 900;
 }
-.vote-btn.like { background: #acc6b1; }
-.vote-btn.dislike { background: #cf847d; }
+.vote-btn:active { transform: scale(0.93); }
+.vote-icon { font-size: 20px; line-height: 1; }
+.vote-btn.like { background: linear-gradient(135deg, #e86a92, #cf847d); }
+.vote-btn.dislike { background: #fff; color: #999; border: 2px solid #e8e8e8; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+.vote-btn.bursting .vote-icon { animation: heartBurst 0.65s cubic-bezier(0.17, 0.89, 0.32, 1.28); }
+@keyframes heartBurst {
+  0% { transform: scale(1); } 35% { transform: scale(1.9) rotate(-10deg); }
+  60% { transform: scale(1.35) rotate(6deg); } 100% { transform: scale(1); }
+}
+
+/* 首次手勢示範覆蓋層 */
+.swipe-hint {
+  position: absolute; inset: 0; z-index: 200; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 17%; background: linear-gradient(transparent 45%, rgba(0,0,0,0.42));
+}
+.hint-labels {
+  display: flex; gap: 56px; color: #fff; font-size: 17px; font-weight: 900;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  animation: hintSway 1.6s ease-in-out infinite;
+}
+.hint-sub { color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 700; margin-top: 10px; }
+@keyframes hintSway { 0%, 100% { transform: translateX(-14px); } 50% { transform: translateX(14px); } }
 .send-btn { background: #f1f0ee; border: none; width: 44px; height: 44px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; }
 .send-icon { width: 22px; height: 22px; color: #a2b2f7; }
 
@@ -612,8 +695,16 @@ const getCardStyle = (index) => {
 .radar-pulse { width: 60px; height: 60px; border: 4px solid #acc6b1; border-radius: 50%; margin: 0 auto 20px; animation: radar 1.5s ease-out infinite; }
 @keyframes radar { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
 
-.empty-hint { text-align: center; color: #5a6350; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.empty-icon { font-size: 40px; margin-bottom: 8px; }
+.empty-hint { text-align: center; color: #5a6350; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 32px; }
+.empty-icon { font-size: 56px; margin-bottom: 6px; animation: emptyBob 2s ease-in-out infinite; }
+@keyframes emptyBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.empty-title { font-size: 20px; font-weight: 900; color: #2f4a3a; margin: 0; }
+.empty-sub { font-size: 13px; font-weight: 700; color: #999; margin: 0; }
+.empty-search-btn {
+  margin-top: 10px; background: #fff; color: #2f4a3a; border: 2px solid #cfe0c8;
+  padding: 12px 24px; border-radius: 999px; font-size: 14px; font-weight: 800; cursor: pointer;
+}
+.empty-search-btn:active { transform: scale(0.95); }
 
 /* 🌟 新增的重置按鈕樣式 */
 .reset-seen-btn {

@@ -52,14 +52,14 @@
 
     <!-- 訪客提示：auth 狀態確認後才顯示，避免已登入者閃一下 -->
     <div v-if="authReady && !currentUser && ['radar', 'funnel', 'book'].includes(activeTab)" class="guest-banner">
-      <span>訪客瀏覽中，可先看商品與價格；聯絡賣家、下單、上架需要登入。</span>
+      <span class="guest-chips"><i>👀 訪客瀏覽中</i><i>♥ 收藏</i><i>💬 聯絡賣家</i><i>📸 上架</i><em>登入後解鎖</em></span>
       <button class="guest-login-btn" @click="activeTab = 'user'">登入</button>
     </div>
 
     <!-- 主內容區塊 -->
     <main class="main-stage" :class="{ 'has-dock': dockVisible }">
       <keep-alive>
-        <Home v-if="activeTab === 'radar'" @require-login="goLogin" />
+        <Home v-if="activeTab === 'radar'" @require-login="goLogin" @go-search="activeTab = 'funnel'" />
         <Funnel v-else-if="activeTab === 'funnel'" :search-query="searchQuery" @clear-search="searchQuery = ''" @require-login="goLogin" />
         <Cam v-else-if="activeTab === 'camera'" @upload-success="activeTab = 'radar'" />
         <Book v-else-if="activeTab === 'book'" :search-query="searchQuery" @clear-search="searchQuery = ''" @require-login="goLogin" />
@@ -464,7 +464,9 @@ html, body, #app {
   padding: 8px 16px; background: rgba(47, 74, 58, 0.08);
   font-size: 12px; font-weight: 700; color: #2f4a3a; line-height: 1.5;
 }
-.guest-banner span { flex: 1; }
+.guest-banner .guest-chips { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.guest-chips i { font-style: normal; background: rgba(255,255,255,0.75); padding: 3px 9px; border-radius: 999px; }
+.guest-chips em { font-style: normal; color: #7a8a72; }
 .guest-login-btn {
   flex-shrink: 0; background: #2f4a3a; color: #fff; border: none;
   border-radius: 999px; padding: 6px 16px; font-size: 12px; font-weight: 800; cursor: pointer;
