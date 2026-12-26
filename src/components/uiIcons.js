@@ -14,6 +14,7 @@ export const glyphIcons = {
   '🏫':'school','📱':'phone','🤖':'bot','⛔':'stop','❌':'x','ℹ️':'info','🚫':'stop','📌':'pin',
 };
 export const iconPaths = {
+  refresh:'M20 7a9 9 0 0 0-15 3m0 0V4m0 6h6M4 17a9 9 0 0 0 15-3m0 0v6m0-6h-6',
   sparkles:'M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5L12 2M20 2v4m-2-2h4M4 18v4m-2-2h4',
   bed:'M3 18v3m18-3v3M3 7v11h18v-5a2 2 0 0 0-2-2H3m1-3h5v3M3 15h18',
   shirt:'M8 3 3 6l-2 5 5 2 2-3v11h8V10l2 3 5-2-2-5-5-3a4 4 0 0 1-8 0Z',

@@ -129,6 +129,12 @@
       </nav>
 
       <div class="items-scroll-area">
+        <div v-if="currentTab === 'sold' && mySoldItems.length" class="favorite-count-toolbar">
+          <span>商品喜愛人數</span>
+          <button type="button" class="favorite-refresh" :disabled="favoriteCountsLoading" @click="refreshFavoriteCounts" aria-label="更新喜愛人數">
+            <UiIcon name="refresh" /> {{ favoriteCountsLoading ? '更新中' : favoriteCountsFailed ? '重試' : '更新' }}
+          </button>
+        </div>
         <div v-if="displayItems.length > 0" class="user-product-grid">
           <div v-for="item in displayItems" :key="item.id" class="modern-card">
             <div class="card-media">
@@ -146,6 +152,12 @@
               <div class="price-row">
                 <span class="currency">$</span>
                 <span class="amount">{{ item.price }}</span>
+              </div>
+
+              <div v-if="currentTab === 'sold'" class="seller-favorite-count" aria-live="polite">
+                <UiIcon name="heart" />
+                <template v-if="favoriteCountFor(item.id) !== null"><strong>{{ favoriteCountFor(item.id) }}</strong> 人喜愛</template>
+                <template v-else>{{ favoriteCountsFailed ? '暫無法取得' : favoriteCountsLoading ? '讀取中' : '尚未取得' }}</template>
               </div>
 
               <!-- 已售出：不給編輯/下架，改顯示成交明細（已成定局，不該再被改動） -->
@@ -419,8 +431,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onUnmounted, watch } from 'vue'; 
-import { auth, googleProvider, db } from '@/firebase'; 
+import { ref, computed, onMounted, onActivated, onDeactivated, onUnmounted, watch } from 'vue';
+import { auth, googleProvider, db, functions } from '@/firebase';
+import { httpsCallable } from 'firebase/functions';
+import { useSellerFavoriteCounts } from './useSellerFavoriteCounts.js';
 import { toast, confirmDialog } from './toast.js';
 
 const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23d1d9c6'/%3E%3Ccircle cx='50' cy='40' r='17' fill='%23ffffff'/%3E%3Cpath d='M22 84c0-16 12-27 28-27s28 11 28 27z' fill='%23ffffff'/%3E%3C/svg%3E";
@@ -450,6 +464,25 @@ const currentTab = ref('sold');
 const mySoldItems = ref([]);
 const myBoughtItems = ref([]);
 const myFavorites = ref([]);
+const userPageVisible = ref(false);
+onMounted(() => { userPageVisible.value = true; });
+onActivated(() => { userPageVisible.value = true; });
+onDeactivated(() => { userPageVisible.value = false; });
+onUnmounted(() => { userPageVisible.value = false; });
+
+const getFavoriteCounts = httpsCallable(functions, 'getMyProductFavoriteCounts');
+const {
+  countFor: favoriteCountFor,
+  loading: favoriteCountsLoading,
+  failed: favoriteCountsFailed,
+  refresh: refreshFavoriteCounts,
+} = useSellerFavoriteCounts({
+  uid: () => props.user?.uid,
+  visible: () => userPageVisible.value && currentTab.value === 'sold',
+  products: () => mySoldItems.value,
+  fetchCounts: async () => (await getFavoriteCounts()).data.counts,
+});
+
 // 🌟 已售出商品的成交明細（實際售價／地點／時間），key 是 productId。
 // 這些欄位不存在 products 文件上（Deal.vue 成交時只寫 status+soldAt），
 // 真正的成交紀錄在 orders（finalPrice/location/updatedAt），要另外查表對應。
@@ -1095,6 +1128,11 @@ const removeFavorite = async (fav) => {
 
 .card-content { padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .product-title { font-size: 14px; font-weight: 800; color: #2c3e50; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.favorite-count-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 0 2px; color: #5c6757; font-size: 12px; font-weight: 800; }
+.favorite-refresh { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 6px 10px; border-radius: 12px; background: #eef2e9; color: #536349; font: inherit; cursor: pointer; }
+.favorite-refresh:disabled { opacity: .5; cursor: default; }
+.seller-favorite-count { display: flex; align-items: center; gap: 4px; align-self: flex-start; color: #6b7964; font-weight: 700; font-size: 12px; margin-top: 3px; }
+.seller-favorite-count strong { color: #384a35; font-size: 14px; font-variant-numeric: tabular-nums; }
 .category-tag { align-self: flex-start; font-size: 11px; font-weight: 700; color: #7a8a6f; background: #eef2e9; padding: 3px 10px; border-radius: 8px; }
 .price-row { display: flex; align-items: baseline; gap: 2px; margin-top: auto; padding-top: 4px; }
 .currency { font-size: 13px; font-weight: 800; color: #333; }

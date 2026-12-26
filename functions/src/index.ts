@@ -17,6 +17,7 @@ import * as admin from "firebase-admin";
 // 2026-09-10：onOrderClosed 就是這樣在正式站上靜默失效的——每一筆結束的訂單
 // 都讓它拋 TypeError，chatPurgeAt 從來沒被寫進去，24 小時刪除對話等於沒有。
 import {FieldValue, Timestamp, DocumentData} from "firebase-admin/firestore";
+import {sellerFavoriteCounts} from "./sellerFavoriteCounts";
 
 admin.initializeApp();
 
@@ -326,6 +327,14 @@ export const getPublicStats = onCall(async () => {
     totalUsers: usersCount.data().count,
     circulatedItems: completedOrdersCount.data().count,
   };
+});
+
+// 賣家只能取得自己商品的「不重複收藏人數」；不接受商品或賣家 ID 參數。
+export const getMyProductFavoriteCounts = onCall(async (request) => {
+  const counts = await sellerFavoriteCounts(
+    admin.firestore(), request.auth?.uid
+  );
+  return {counts};
 });
 
 // ── 評分彙總（reviews → users.ratingSum / ratingCount）──

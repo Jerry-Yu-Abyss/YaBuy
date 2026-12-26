@@ -17,7 +17,8 @@
     "check:trade": "node scripts/check-trade-flow.mjs",
     "check:bugs": "node scripts/check-known-bugs.mjs",
     "check:func": "node scripts/check-functional.mjs",
-    "check:icons": "node scripts/check-ui-icons.mjs"
+    "check:icons": "node scripts/check-ui-icons.mjs",
+    "check:favorite-counts": "npm --prefix functions run build && node scripts/check-seller-favorite-counts.mjs"
   },
   "dependencies": {
     "firebase": "^12.10.0",
