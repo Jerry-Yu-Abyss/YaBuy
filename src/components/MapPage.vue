@@ -24,7 +24,7 @@
               :alt="p.name"
               class="point-img"
             />
-            <div v-else class="point-img-placeholder">📍</div>
+            <div v-else class="point-img-placeholder"><UiIcon name="pin" /></div>
           </div>
         </div>
       </div>
@@ -33,7 +33,7 @@
     <!-- 全版面地點瀏覽：跟首頁商品卡（.unified-card）同一套尺寸/樣式，橫向滑動切換 -->
     <Transition name="fade">
       <div v-if="viewerOpen" class="point-viewer-overlay" @click.self="viewerOpen = false">
-        <button class="viewer-close-btn" @click="viewerOpen = false">✕</button>
+        <button class="viewer-close-btn" @click="viewerOpen = false" aria-label="關閉"><UiIcon name="x" /></button>
 
         <div class="viewer-scroll" ref="viewerScrollEl" @scroll="onViewerScroll">
           <div v-for="p in TRADE_POINTS" :key="p.code" class="viewer-slide">
@@ -45,7 +45,7 @@
                   :alt="p.name"
                   class="full-img"
                 />
-                <div v-else class="img-placeholder">📍</div>
+                <div v-else class="img-placeholder"><UiIcon name="pin" /></div>
               </div>
               <div class="card-bottom-info">
                 <!-- 🌟 不能顯示交易點代碼：代碼是實體 QR 貼在現場才看得到的，

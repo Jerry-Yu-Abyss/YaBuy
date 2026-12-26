@@ -4,7 +4,7 @@
     <DealTimeline v-if="step !== 'done'" :step="step" />
 
     <p v-if="tradeMaintenance" class="maintenance-banner">
-      🚧 交易功能維護中，面交流程暫停。這筆交易會停在現在這一步，等恢復後可以接著走；
+      <UiIcon name="construction" /> 交易功能維護中，面交流程暫停。這筆交易會停在現在這一步，等恢復後可以接著走；
       不想再等的話，回信箱取消（維護期間取消不佔額度）。
     </p>
 
@@ -18,13 +18,13 @@
       <div class="order-summary">
         <div class="summary-img-wrap">
           <img v-if="liveOrder.productImage" :src="liveOrder.productImage" class="summary-img" />
-          <div v-else class="summary-img-placeholder">📦</div>
+          <div v-else class="summary-img-placeholder"><UiIcon name="box" /></div>
         </div>
         <h3 class="summary-name">{{ liveOrder.productName }}</h3>
         <div class="summary-rows">
-          <div class="summary-row"><span>📍</span><span>{{ liveOrder.location }}</span></div>
-          <div class="summary-row"><span>⏰</span><span>{{ liveOrder.time }}</span></div>
-          <div class="summary-row price-row"><span>💰 預定價格</span><span class="price-tag">${{ liveOrder.productPrice }}</span></div>
+          <div class="summary-row"><span><UiIcon name="pin" /></span><span>{{ liveOrder.location }}</span></div>
+          <div class="summary-row"><span><UiIcon name="clock" /></span><span>{{ liveOrder.time }}</span></div>
+          <div class="summary-row price-row"><span><UiIcon name="money" /> 預定價格</span><span class="price-tag">${{ liveOrder.productPrice }}</span></div>
         </div>
       </div>
 
@@ -35,7 +35,7 @@
 
       <div class="arrive-action" v-if="!myReady">
         <button class="btn-ready active" :disabled="frozen" @click="setReady">
-          {{ actionBusy ? '送出中...' : '🔒 按下安全交易' }}
+          <UiText :text="actionBusy ? '送出中...' : '🔒 按下安全交易'" />
         </button>
       </div>
     </div>
@@ -72,7 +72,7 @@
 
       <template v-else>
         <div class="scan-done-badge">
-          ✅ 已確認位於「{{ nameForLocationCode(liveOrder.actualLocationCode) }}」
+          <UiIcon name="check-circle" /> 已確認位於「{{ nameForLocationCode(liveOrder.actualLocationCode) }}」
         </div>
         <div class="waiting-other">
           <span class="dot-pulse"></span>
@@ -80,7 +80,7 @@
         </div>
       </template>
 
-      <p class="safety-note">📷 系統將記錄實際交易時間與地點，若後續有糾紛將以該地點監視器錄影保障同學安全。</p>
+      <p class="safety-note"><UiIcon name="camera" /> 系統將記錄實際交易時間與地點，若後續有糾紛將以該地點監視器錄影保障同學安全。</p>
     </div>
 
     <div v-if="step === 'price'" class="deal-screen price-screen">
@@ -132,7 +132,7 @@
               @input="capPrice"
             />
           </div>
-          <p v-if="finalPrice > 10000" class="price-warn">⚠️ 金額不可超過 $10,000</p>
+          <p v-if="finalPrice > 10000" class="price-warn"><UiIcon name="warning" /> 金額不可超過 $10,000</p>
         </div>
 
         <button
@@ -162,7 +162,7 @@
       <div class="confirm-actions">
         <button class="btn-deal reject" :disabled="frozen" @click="sellerConfirmPrice(false)">拒絕</button>
         <button class="btn-deal accept" :disabled="frozen" @click="sellerConfirmPrice(true)">
-          {{ actionBusy ? '處理中...' : '確認成交 ✅' }}
+          <UiText :text="actionBusy ? '處理中...' : '確認成交 ✅'" />
         </button>
       </div>
     </div>
@@ -170,18 +170,18 @@
     <div v-if="step === 'done'" class="deal-screen done-screen">
       <div class="done-animation">
         <div class="done-circle">
-          <span class="done-check">✓</span>
+          <span class="done-check"><UiIcon name="check" /></span>
         </div>
         <h2 class="done-title">交易完成！</h2>
       </div>
 
       <div class="done-actual-box">
         <template v-if="hasScanRecord">
-          <div class="done-actual-row"><span>📍 實際地點</span><span>{{ actualLocationName }}</span></div>
-          <div class="done-actual-row"><span>⏰ 實際時間</span><span>{{ actualTimeText }}</span></div>
+          <div class="done-actual-row"><span><UiIcon name="pin" /> 實際地點</span><span>{{ actualLocationName }}</span></div>
+          <div class="done-actual-row"><span><UiIcon name="clock" /> 實際時間</span><span>{{ actualTimeText }}</span></div>
         </template>
-        <div v-else class="done-actual-row"><span>📍 交易地點</span><span>{{ liveOrder.location }}</span></div>
-        <div class="done-actual-row price"><span>💰 實際金額</span><span>${{ liveOrder.finalPrice }}</span></div>
+        <div v-else class="done-actual-row"><span><UiIcon name="pin" /> 交易地點</span><span>{{ liveOrder.location }}</span></div>
+        <div class="done-actual-row price"><span><UiIcon name="money" /> 實際金額</span><span>${{ liveOrder.finalPrice }}</span></div>
       </div>
 
       <!-- 交易評價 -->
@@ -194,7 +194,7 @@
             class="rate-star"
             :class="{ on: n <= ratingStars }"
             @click="ratingStars = n"
-          >★</span>
+          ><UiIcon name="star" /></span>
         </div>
         <textarea
           v-model="ratingComment"
@@ -203,7 +203,7 @@
           maxlength="300"
           placeholder="想對平台反映什麼嗎？（選填）"
         ></textarea>
-        <p class="rate-privacy">🔒 文字內容僅提供給平台管理方審閱，不會公開、也不會透露給對方。個人頁只會顯示星等平均。</p>
+        <p class="rate-privacy"><UiIcon name="lock" /> 文字內容僅提供給平台管理方審閱，不會公開、也不會透露給對方。個人頁只會顯示星等平均。</p>
         <button class="btn-rate" :disabled="ratingStars === 0 || ratingSubmitting || tradeMaintenance" @click="submitRating">
           {{ ratingSubmitting ? '送出中...' : '送出評價' }}
         </button>

@@ -5,7 +5,7 @@
     <header class="glass-header">
       <div class="header-inner">
         <button class="icon-circle-btn" @click="$emit('back-home')" title="返回">
-          <span class="icon">✕</span>
+          <span class="icon"><UiIcon name="x" /></span>
         </button>
         <div class="title-group">
           <h2 class="main-title">喜愛清單</h2>
@@ -17,7 +17,7 @@
     <div class="heart-content-area">
       <div v-if="favoriteItems.length === 0" class="empty-hero">
         <div class="hero-icon-box">
-          <span class="hero-emoji">❤️</span>
+          <span class="hero-emoji"><UiIcon name="heart" /></span>
         </div>
         <h3>收藏您的第一份驚喜</h3>
         <p>在校園市集中遇見心動的商品時，點擊愛心將它保存下來。</p>
@@ -37,7 +37,7 @@
               <div v-else class="color-placeholder" :style="{ background: item.color || '#f1f0ee' }"></div>
               
               <button class="blur-remove-btn" @click.stop="handleRemoveFavorite(item.id)" title="移除收藏">
-                <span class="x-mark">✕</span>
+                <span class="x-mark"><UiIcon name="x" /></span>
               </button>
 
               <div class="glass-price-tag">

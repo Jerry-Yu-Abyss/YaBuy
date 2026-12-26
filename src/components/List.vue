@@ -12,7 +12,7 @@
         @click="view = 'menu'"
       >‹</button>
       <h2 class="panel-title">{{ viewTitle }}</h2>
-      <button class="close-btn" type="button" aria-label="關閉" @click="$emit('close')">✕</button>
+      <button class="close-btn" type="button" aria-label="關閉" @click="$emit('close')"><UiIcon name="x" /></button>
     </header>
 
     <div class="panel-body">
@@ -52,7 +52,7 @@
         <div class="avatar-edit-row">
           <button class="avatar-pick" type="button" aria-label="更換大頭貼" @click="fileInput?.click()">
             <img :src="avatarPreview" class="avatar-preview" />
-            <span class="avatar-pick-badge">📷</span>
+            <span class="avatar-pick-badge"><UiIcon name="camera" /></span>
           </button>
           <input
             ref="fileInput" type="file" accept="image/*"

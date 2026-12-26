@@ -5,7 +5,7 @@
       <p>統計本月交易資料…</p>
     </div>
 
-    <p v-else-if="errorMsg" class="error-box">⚠️ {{ errorMsg }}</p>
+    <p v-else-if="errorMsg" class="error-box"><UiIcon name="warning" /> {{ errorMsg }}</p>
 
     <template v-else>
       <!-- 站台總覽（即時現況，非時間區間統計） -->

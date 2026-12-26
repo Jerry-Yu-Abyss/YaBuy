@@ -41,7 +41,7 @@
           <button class="cta-guest" type="button" @click="$emit('guest-browse')">
             先逛逛，不登入
           </button>
-          <a class="cta-sub" href="#pwa">如何安裝到手機 ↓</a>
+          <a class="cta-sub" href="#pwa">如何安裝到手機 <UiIcon name="arrow-down" /></a>
         </div>
         <button class="email-entry" type="button" @click="openEmailModal">
           或使用電子郵件登入 / 註冊
@@ -54,17 +54,17 @@
         <!-- 簽名元素：漂浮玻璃商品卡（視差微動） -->
         <div class="hero-cards" aria-hidden="true">
           <div class="p-card glass depth-1" :style="layer(18)">
-            <div class="p-thumb t-book">📗</div>
+            <div class="p-thumb t-book"><UiIcon name="book" /></div>
             <div class="p-info"><strong>微積分（三版）</strong><span>$250 · 資工系</span></div>
             <div class="p-tag">教科書</div>
           </div>
           <div class="p-card glass depth-2" :style="layer(34)">
-            <div class="p-thumb t-lamp">💡</div>
+            <div class="p-thumb t-lamp"><UiIcon name="bulb" /></div>
             <div class="p-info"><strong>宿舍檯燈</strong><span>$120 · 近全新</span></div>
             <div class="p-tag sold">已循環</div>
           </div>
           <div class="p-card glass depth-3" :style="layer(52)">
-            <div class="p-thumb t-bike">🚲</div>
+            <div class="p-thumb t-bike"><UiIcon name="bike" /></div>
             <div class="p-info"><strong>通勤腳踏車</strong><span>$900 · 面交</span></div>
             <div class="p-tag">生活</div>
           </div>
@@ -94,13 +94,13 @@
          點任何一張卡直接以訪客身分進站逛（唯讀），登入才聯絡／下單／上架。 -->
     <section v-if="feedProducts.length" class="section feed-section">
       <p class="sec-eyebrow">正在校園流動</p>
-      <h2 class="sec-title">現在就有人在賣 👇</h2>
+      <h2 class="sec-title">現在就有人在賣 <UiIcon name="arrow-down" /></h2>
       <div class="feed-chips">
         <button
           v-for="cat in feedCategories" :key="cat"
           class="feed-chip" :class="{ active: feedCategory === cat }"
           @click="feedCategory = cat"
-        >{{ categoryIcon(cat) }} {{ cat }}</button>
+        ><UiIcon :name="categoryIcon(cat)" /> {{ cat }}</button>
       </div>
       <div class="feed-grid">
         <button
@@ -109,18 +109,18 @@
         >
           <span class="feed-img-box" :style="{ backgroundColor: item.color || '#f1f0ee' }">
             <img v-if="item.url" :src="item.url" class="feed-img" loading="lazy" :alt="item.name || '商品圖片'" />
-            <span v-else class="feed-img-placeholder">{{ categoryIcon(item.category) }}</span>
-            <span v-if="isNewProduct(item.createdAt)" class="feed-new">✨ 新上架</span>
+            <span v-else class="feed-img-placeholder"><UiIcon :name="categoryIcon(item.category)" /></span>
+            <span v-if="isNewProduct(item.createdAt)" class="feed-new"><UiIcon name="sparkles" /> 新上架</span>
           </span>
           <span class="feed-info">
             <span class="feed-price">${{ item.price }}</span>
             <span class="feed-name">{{ item.name || '未命名商品' }}</span>
-            <span class="feed-meta">{{ categoryIcon(item.category) }} {{ item.category }}<template v-if="relativeTime(item.createdAt)"> · {{ relativeTime(item.createdAt) }}</template></span>
+            <span class="feed-meta"><UiIcon :name="categoryIcon(item.category)" /> {{ item.category }}<template v-if="relativeTime(item.createdAt)"> · {{ relativeTime(item.createdAt) }}</template></span>
           </span>
         </button>
       </div>
       <button class="cta-guest center feed-more" type="button" @click="$emit('guest-browse')">
-        👀 進去逛全部商品
+        <UiIcon name="eye" /> 進去逛全部商品
       </button>
     </section>
 
@@ -130,17 +130,17 @@
       <h2 class="sec-title">二手不是將就，是聰明的選擇</h2>
       <div class="idea-grid">
         <div class="idea-card glass">
-          <div class="idea-icon">🤝</div>
+          <div class="idea-icon"><UiIcon name="handshake" /></div>
           <h3>安心交易</h3>
           <p>雙方確認成交、金額互相核對、交易紀錄留存 —— 流程被設計來保護買賣雙方。</p>
         </div>
         <div class="idea-card glass">
-          <div class="idea-icon">🌱</div>
+          <div class="idea-icon"><UiIcon name="sprout" /></div>
           <h3>循環永續</h3>
           <p>每一件被接手的物品，都是少一件被丟棄的浪費。讓資源在校園裡持續流動。</p>
         </div>
         <div class="idea-card glass">
-          <div class="idea-icon">🏫</div>
+          <div class="idea-icon"><UiIcon name="school" /></div>
           <h3>校園限定</h3>
           <p>同校同學、走路可到的面交距離。教科書照學院系所分類，找書快狠準。</p>
         </div>
@@ -165,7 +165,7 @@
       <h2 class="sec-title">把風險擋在見面之前</h2>
       <div class="idea-grid">
         <div class="idea-card glass">
-          <div class="idea-icon">🕶️</div>
+          <div class="idea-icon"><UiIcon name="privacy" /></div>
           <h3>不必交換個資</h3>
           <p>
             全程只以「買家／賣家」相稱，不顯示姓名；書本徵求也不會記錄是誰在找書。
@@ -175,7 +175,7 @@
           </p>
         </div>
         <div class="idea-card glass">
-          <div class="idea-icon">🕕</div>
+          <div class="idea-icon"><UiIcon name="clock" /></div>
           <h3>只在白天面交</h3>
           <p>
             面交時間限定 06:00–18:00，約在深夜的預約會被直接攔下。
@@ -184,7 +184,7 @@
           </p>
         </div>
         <div class="idea-card glass">
-          <div class="idea-icon">📍</div>
+          <div class="idea-icon"><UiIcon name="pin" /></div>
           <h3>只約校園公共場所</h3>
           <p>
             地點從圖書館、美術館、管理學院、鳥籠、築夢與感恩學院宿舍中挑，
@@ -213,7 +213,7 @@
         </div>
         <div class="pwa-steps">
           <div class="step glass">
-            <h4>📱 iPhone（Safari）</h4>
+            <h4><UiIcon name="phone" /> iPhone（Safari）</h4>
             <ol>
               <li>點底部「分享」按鈕</li>
               <li>選「加入主畫面」</li>
@@ -221,7 +221,7 @@
             </ol>
           </div>
           <div class="step glass">
-            <h4>🤖 Android（Chrome）</h4>
+            <h4><UiIcon name="bot" /> Android（Chrome）</h4>
             <ol>
               <li>點右上「⋮」選單</li>
               <li>選「安裝應用程式」</li>
@@ -253,7 +253,7 @@
     <!-- 電子郵件登入 / 註冊彈窗 -->
     <div v-if="showEmailModal" class="em-overlay" @click.self="closeEmailModal">
       <div class="em-card">
-        <button class="em-close" type="button" @click="closeEmailModal">✕</button>
+        <button class="em-close" type="button" @click="closeEmailModal" aria-label="關閉"><UiIcon name="x" /></button>
         <h3 class="em-title">{{ authMode === 'register' ? '建立帳號' : '電子郵件登入' }}</h3>
 
         <form class="em-form" @submit.prevent="handleEmailAuth">

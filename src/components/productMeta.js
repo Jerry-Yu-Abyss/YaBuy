@@ -3,25 +3,25 @@
 // 共用同一套對照，避免同一分類在不同頁長不一樣。
 
 export const categoryIcons = {
-  '全部': '✨',
-  '宿舍用品': '🛏️',
-  '衣物': '👕',
-  '配件': '👜',
-  '運動用品': '🏸',
-  '玩具': '🧸',
-  '電子產品': '🎧',
-  '課外讀物': '📚',
-  '美妝保養': '💄',
-  '票券優惠券': '🎟️',
-  '家具家電': '🛋️',
-  '文具': '✏️',
-  '系所專業用品': '🧰',
-  '樂器': '🎸',
-  '免費': '🎁',
-  '教科書': '📗',
+  '全部': 'sparkles',
+  '宿舍用品': 'bed',
+  '衣物': 'shirt',
+  '配件': 'bag',
+  '運動用品': 'racket',
+  '玩具': 'toy',
+  '電子產品': 'headphones',
+  '課外讀物': 'books',
+  '美妝保養': 'lipstick',
+  '票券優惠券': 'ticket',
+  '家具家電': 'sofa',
+  '文具': 'pencil',
+  '系所專業用品': 'toolbox',
+  '樂器': 'guitar',
+  '免費': 'gift',
+  '教科書': 'book',
 };
 
-export const categoryIcon = (cat) => categoryIcons[cat] || '📦';
+export const categoryIcon = (cat) => categoryIcons[cat] || 'box';
 
 // Firestore Timestamp / Date / 秒數都吃；拿不到就回空字串（不編造時間）
 const toDate = (ts) => {

@@ -63,7 +63,7 @@
       <div class="picker-window">
         <div class="picker-header">
           <h3>選擇學科分類</h3>
-          <button class="close-icon" @click="showBookPicker = false">✕</button>
+          <button class="close-icon" @click="showBookPicker = false" aria-label="關閉"><UiIcon name="x" /></button>
         </div>
         <div class="picker-body">
           <div class="picker-label">學院</div>
@@ -144,7 +144,7 @@ const tempSubjects = computed(() => {
 
 const requireLogin = () => {
   if (!auth.currentUser) {
-    alert("🔒 系統提示：\n請先前往右下角「會員」頁面登入，才能發布商品喔！");
+    alert("系統提示：\n請先前往右下角「會員」頁面登入，才能發布商品喔！");
     return false;
   }
   return true;
@@ -154,7 +154,7 @@ const requireLogin = () => {
 const requireVerified = async () => {
   const user = auth.currentUser;
   if (!user) return false;
-  return blockUnverifiedForTrade(user, (msg) => alert(msg), { action: '發布商品' });
+  return blockUnverifiedForTrade(user, (msg) => alert(String(msg).replace(/^📩\s*/, '')), { action: '發布商品' });
 };
 
 const selectTempCollege = (c) => {
@@ -285,7 +285,7 @@ const uploadProduct = async () => {
       color: '#acc6b1' 
     });
 
-    alert(`✅ 商品已成功發布！\n\n⚠️ 系統提醒：\n若上傳違反本平台規定之商品 (如色情、暴力、藥物、個資)，\n將依規定刪除商品並禁用帳號。`);
+    alert(`商品已成功發布！\n\n系統提醒：\n若上傳違反本平台規定之商品 (如色情、暴力、藥物、個資)，\n將依規定刪除商品並禁用帳號。`);
   
     resetForm();
     emit('upload-success'); 

@@ -2,7 +2,7 @@
   <div class="dt-row">
     <template v-for="(s, i) in stages" :key="s.key">
       <div class="dt-step" :class="{ done: i < activeIndex, active: i === activeIndex }">
-        <span class="dt-dot">{{ i < activeIndex ? '✓' : i + 1 }}</span>
+        <span class="dt-dot"><UiText :text="i < activeIndex ? '✓' : i + 1" /></span>
         <span class="dt-label">{{ s.label }}</span>
       </div>
       <div v-if="i < stages.length - 1" class="dt-line" :class="{ done: i < activeIndex }"></div>

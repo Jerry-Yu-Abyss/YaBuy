@@ -3,10 +3,10 @@
     <!-- 兩個模式共用下面那排學院／系所篩選，切換時篩選條件不會被洗掉 -->
     <div class="mode-switch">
       <button class="mode-tab" :class="{ active: mode === 'browse' }" @click="setMode('browse')">
-        📚 二手教科書
+        <UiIcon name="books" /> 二手教科書
       </button>
       <button class="mode-tab" :class="{ active: mode === 'wanted' }" @click="setMode('wanted')">
-        🔍 書本徵求
+        <UiIcon name="search" /> 書本徵求
       </button>
     </div>
 
@@ -81,7 +81,7 @@
 
             <div class="tag">{{ book.subject || book.dept || '教科書' }}</div>
             <img :src="book.url" class="book-img" v-if="book.url" />
-            <div v-else class="book-placeholder">📚</div>
+            <div v-else class="book-placeholder"><UiIcon name="books" /></div>
             
             <div v-if="isNewProduct(book.createdAt)" class="new-dot">NEW</div>
           </div>
@@ -93,7 +93,7 @@
       </div>
 
       <div v-else class="empty-state">
-        <div class="empty-icon">📖</div>
+        <div class="empty-icon"><UiIcon name="book-open" /></div>
         <p>目前此分類下沒有二手書<br><span>換個科目看看，或自己上傳一本吧！</span></p>
       </div>
       
@@ -241,7 +241,7 @@ const openTrade = async (product) => {
     requireLogin();
     return;
   }
-  if (!(await blockUnverifiedForTrade(auth.currentUser, (msg) => alert(msg)))) return;
+  if (!(await blockUnverifiedForTrade(auth.currentUser, (msg) => alert(String(msg).replace(/^📩\s*/, ''))))) return;
   detailProduct.value = null;
   selectedProduct.value = product;
 };
@@ -249,7 +249,7 @@ const openTrade = async (product) => {
 const handleTradeRequest = async (tradeInfo) => {
   const user = auth.currentUser;
   if (!user) return;
-  if (!(await blockUnverifiedForTrade(user, (msg) => alert(msg)))) return;
+  if (!(await blockUnverifiedForTrade(user, (msg) => alert(String(msg).replace(/^📩\s*/, ''))))) return;
   try {
     await addDoc(collection(db, "orders"), {
       ...tradeInfo,

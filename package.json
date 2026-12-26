@@ -12,11 +12,12 @@
     "emu:fn": "npm --prefix functions run build && node scripts/emu-fn.mjs",
     "emu:seed": "node scripts/seed-emulator.mjs",
     "check": "npm run check:code && npm run check:prod",
-    "check:code": "node scripts/check-known-bugs.mjs --local && node scripts/check-functional.mjs --local && node scripts/check-trade-flow.mjs --skip-if-down",
+    "check:code": "node scripts/check-known-bugs.mjs --local && node scripts/check-functional.mjs --local && node scripts/check-trade-flow.mjs --skip-if-down && npm run check:icons",
     "check:prod": "node scripts/check-known-bugs.mjs --prod && node scripts/check-functional.mjs",
     "check:trade": "node scripts/check-trade-flow.mjs",
     "check:bugs": "node scripts/check-known-bugs.mjs",
-    "check:func": "node scripts/check-functional.mjs"
+    "check:func": "node scripts/check-functional.mjs",
+    "check:icons": "node scripts/check-ui-icons.mjs"
   },
   "dependencies": {
     "firebase": "^12.10.0",

@@ -9,35 +9,35 @@
         <!-- 第 1 步：滑卡示範（卡片自己左右擺，標籤跟著亮） -->
         <div v-if="index === 0" class="demo demo-swipe" aria-hidden="true">
           <div class="demo-card">
-            <div class="demo-thumb">🎧</div>
+            <div class="demo-thumb"><UiIcon name="headphones" /></div>
             <div class="demo-price">$350</div>
             <div class="demo-name">藍牙耳機</div>
             <span class="stamp stamp-nope">略過</span>
-            <span class="stamp stamp-like">♥ 收藏</span>
+            <span class="stamp stamp-like"><UiIcon name="heart" /> 收藏</span>
           </div>
           <div class="demo-hands">
-            <span class="hand hand-left">👈 左滑</span>
-            <span class="hand hand-right">右滑 👉</span>
+            <span class="hand hand-left"><UiIcon name="arrow-left" /> 左滑</span>
+            <span class="hand hand-right">右滑 <UiIcon name="arrow-right" /></span>
           </div>
         </div>
 
         <!-- 第 2 步：面交流程圖示（約時間 → 校園見面 → QR 確認 → 成交） -->
         <div v-else-if="index === 1" class="demo demo-flow" aria-hidden="true">
-          <div class="flow-step"><span class="flow-icon">💬</span><span>約時間</span></div>
+          <div class="flow-step"><span class="flow-icon"><UiIcon name="chat" /></span><span>約時間</span></div>
           <span class="flow-arrow">›</span>
-          <div class="flow-step"><span class="flow-icon">📍</span><span>校園見面</span></div>
+          <div class="flow-step"><span class="flow-icon"><UiIcon name="pin" /></span><span>校園見面</span></div>
           <span class="flow-arrow">›</span>
-          <div class="flow-step"><span class="flow-icon">🔳</span><span>QR 確認</span></div>
+          <div class="flow-step"><span class="flow-icon"><UiIcon name="qr" /></span><span>QR 確認</span></div>
           <span class="flow-arrow">›</span>
-          <div class="flow-step"><span class="flow-icon">🤝</span><span>成交</span></div>
+          <div class="flow-step"><span class="flow-icon"><UiIcon name="handshake" /></span><span>成交</span></div>
         </div>
 
         <!-- 第 3 步：安全徽章（規則本身不變，換成一眼看懂的徽章） -->
         <div v-else class="demo demo-badges" aria-hidden="true">
-          <span class="badge">🕶️ 不顯示姓名</span>
-          <span class="badge">🕕 06:00–18:00 面交</span>
-          <span class="badge">📍 校園公共場所</span>
-          <span class="badge">🗑️ 對話 24 小時後清除</span>
+          <span class="badge"><UiIcon name="privacy" /> 不顯示姓名</span>
+          <span class="badge"><UiIcon name="clock" /> 06:00–18:00 面交</span>
+          <span class="badge"><UiIcon name="pin" /> 校園公共場所</span>
+          <span class="badge"><UiIcon name="trash" /> 對話 24 小時後清除</span>
         </div>
 
         <h2 class="ob-title">{{ slides[index].title }}</h2>
@@ -55,7 +55,7 @@
       </div>
 
       <button class="ob-next" @click="next">
-        {{ index < 2 ? '下一步' : '開始逛 🎉' }}
+        <UiText :text="index < 2 ? '下一步' : '開始逛 🎉'" />
       </button>
     </div>
   </div>

@@ -10,7 +10,7 @@
       :style="{ height: pullDistance + 'px', opacity: Math.min(pullDistance / 80, 1) }"
     >
       <div class="loader-icon" :class="{ 'spinning': isRefreshing }">
-        {{ isRefreshing ? '⏳' : '↓' }}
+        <UiText :text="isRefreshing ? '⏳' : '↓'" />
       </div>
       <p>{{ isRefreshing ? '正在同步最新商品...' : '繼續下拉以刷新' }}</p>
     </div>
@@ -49,13 +49,13 @@
               <span class="pulse-dot"></span> NEW
             </div>
 
-            <div v-if="item.category" class="category-tag">{{ categoryIcon(item.category) }} {{ item.category }}</div>
-            <div v-if="relativeTime(item.createdAt)" class="time-tag">🕐 {{ relativeTime(item.createdAt) }}</div>
+            <div v-if="item.category" class="category-tag"><UiIcon :name="categoryIcon(item.category)" /> {{ item.category }}</div>
+            <div v-if="relativeTime(item.createdAt)" class="time-tag"><UiIcon name="clock" /> {{ relativeTime(item.createdAt) }}</div>
 
             <!-- 滑動印章：拖卡時即時顯示會發生什麼事，不用猜 -->
             <template v-if="index === 0">
-              <span class="swipe-stamp stamp-like" :style="{ opacity: stampOpacity('like') }">♥ 收藏</span>
-              <span class="swipe-stamp stamp-nope" :style="{ opacity: stampOpacity('dislike') }">✕ 略過</span>
+              <span class="swipe-stamp stamp-like" :style="{ opacity: stampOpacity('like') }"><UiIcon name="heart" /> 收藏</span>
+              <span class="swipe-stamp stamp-nope" :style="{ opacity: stampOpacity('dislike') }"><UiIcon name="x" /> 略過</span>
             </template>
           </div>
 
@@ -74,10 +74,10 @@
 
             <div class="action-row">
               <button class="vote-btn dislike" aria-label="略過這件商品" @click.stop="swipeCard('dislike')">
-                <span class="vote-icon">✕</span><span class="vote-label">略過</span>
+                <span class="vote-icon"><UiIcon name="x" /></span><span class="vote-label">略過</span>
               </button>
               <button class="vote-btn like" :class="{ bursting: heartBurst }" aria-label="收藏這件商品" @click.stop="swipeCard('like')">
-                <span class="vote-icon">♥</span><span class="vote-label">收藏</span>
+                <span class="vote-icon"><UiIcon name="heart" /></span><span class="vote-label">收藏</span>
               </button>
             </div>
           </div>
@@ -85,16 +85,16 @@
       </div>
 
       <div v-if="cardStack.length === 0 && !loading" class="empty-hint">
-        <div class="empty-icon">🎉</div>
+        <div class="empty-icon"><UiIcon name="party" /></div>
         <p class="empty-title">都看完啦！</p>
         <p class="empty-sub">新商品隨時上架，回來就有新發現</p>
         <button class="reset-seen-btn" @click="resetSeen">↺ 重新探索商品</button>
-        <button class="empty-search-btn" @click="$emit('go-search')">🔍 去搜尋逛逛</button>
+        <button class="empty-search-btn" @click="$emit('go-search')"><UiIcon name="search" /> 去搜尋逛逛</button>
       </div>
 
       <!-- 首次手勢示範：卡片自己示範一次左右滑，看懂就消失 -->
       <div v-if="showSwipeHint && cardStack.length > 0" class="swipe-hint" @click="dismissSwipeHint">
-        <div class="hint-labels"><span>👈 左滑略過</span><span>右滑收藏 👉</span></div>
+        <div class="hint-labels"><span><UiIcon name="arrow-left" /> 左滑略過</span><span>右滑收藏 <UiIcon name="arrow-right" /></span></div>
         <div class="hint-sub">點卡片看詳情 · 點任意處開始</div>
       </div>
 

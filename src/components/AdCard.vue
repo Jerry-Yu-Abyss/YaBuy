@@ -9,7 +9,7 @@
           <img :src="img" class="ad-img" />
         </div>
         <div v-if="!ad.images || ad.images.length === 0" class="ad-slide">
-          <div class="ad-img-placeholder">📢</div>
+          <div class="ad-img-placeholder"><UiIcon name="megaphone" /></div>
         </div>
       </div>
 

@@ -7,8 +7,8 @@
 
       <div class="detail-img-box" :style="{ backgroundColor: product.color || '#f1f0ee' }">
         <img v-if="product.url" :src="product.url" class="detail-img" :alt="product.name || '商品圖片'" />
-        <div v-else class="detail-img-placeholder">📦</div>
-        <button class="close-circle" @click="$emit('close')" aria-label="關閉商品詳情">✕</button>
+        <div v-else class="detail-img-placeholder"><UiIcon name="box" /></div>
+        <button class="close-circle" @click="$emit('close')" aria-label="關閉商品詳情"><UiIcon name="x" /></button>
       </div>
 
       <div class="detail-body">
@@ -17,17 +17,17 @@
           <span class="detail-price">${{ product.price }}</span>
         </div>
         <div class="detail-meta">
-          <span v-if="product.category" class="detail-cat">{{ categoryIcon(product.category) }} {{ product.category }}</span>
-          <span v-if="relativeTime(product.createdAt)" class="detail-time">🕐 {{ relativeTime(product.createdAt) }}</span>
-          <span v-if="isNewProduct(product.createdAt)" class="detail-new">✨ 新上架</span>
+          <span v-if="product.category" class="detail-cat"><UiIcon :name="categoryIcon(product.category)" /> {{ product.category }}</span>
+          <span v-if="relativeTime(product.createdAt)" class="detail-time"><UiIcon name="clock" /> {{ relativeTime(product.createdAt) }}</span>
+          <span v-if="isNewProduct(product.createdAt)" class="detail-new"><UiIcon name="sparkles" /> 新上架</span>
         </div>
         <p class="detail-desc">{{ product.desc || '這名賣家很懶，什麼都沒寫...' }}</p>
         <!-- 安全規則徽章：規則不變，換成一眼看懂的圖示列（原本是一段小字） -->
         <div class="safety-badges" aria-label="面交安全規則">
-          <span class="safety-badge">🕶️ 不顯示姓名</span>
-          <span class="safety-badge">🕕 06:00–18:00</span>
-          <span class="safety-badge">📍 校園公共場所</span>
-          <span class="safety-badge">🗑️ 對話 24 小時後清除</span>
+          <span class="safety-badge"><UiIcon name="privacy" /> 不顯示姓名</span>
+          <span class="safety-badge"><UiIcon name="clock" /> 06:00–18:00</span>
+          <span class="safety-badge"><UiIcon name="pin" /> 校園公共場所</span>
+          <span class="safety-badge"><UiIcon name="trash" /> 對話 24 小時後清除</span>
         </div>
       </div>
 

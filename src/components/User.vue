@@ -4,7 +4,7 @@
       <section class="profile-section">
         <div class="header-actions">
           <button v-if="isAdmin" class="admin-top-btn" @click="$emit('enter-admin')" title="進入管理後台">
-            ⚙️ 管理後台
+            <UiIcon name="settings" /> 管理後台
           </button>
           <button class="icon-btn logout" @click="handleLogout" title="登出">
             <span class="btn-text">登出</span>
@@ -12,14 +12,14 @@
         </div>
         
         <div v-if="showBounceWarning" class="bounce-banner">
-          <span>⚠️ 這個信箱收不到我們的信，寄出的驗證信被退回了</span>
+          <span><UiIcon name="warning" /> 這個信箱收不到我們的信，寄出的驗證信被退回了</span>
           <button type="button" class="banner-link" @click="toggleEmailChange">
             {{ showEmailChange ? '取消' : '換一個信箱' }}
           </button>
         </div>
 
         <div v-if="showVerifyBanner" class="verify-banner">
-          <span>📩 您的電子郵件尚未驗證</span>
+          <span><UiIcon name="mail" /> 您的電子郵件尚未驗證</span>
           <button type="button" @click="handleResendVerification" :disabled="resendingVerify">
             {{ resendingVerify ? '寄送中…' : '重新寄送驗證信' }}
           </button>
@@ -68,7 +68,7 @@
           <div class="profile-info">
             <h2 class="nickname">{{ user.displayName || '校園用戶' }}</h2>
             <div class="rating-row" v-if="myRating.count > 0">
-              <span class="rating-stars">{{ '★'.repeat(Math.round(myRating.avg)) }}<span class="rating-empty">{{ '★'.repeat(5 - Math.round(myRating.avg)) }}</span></span>
+              <span class="rating-stars"><UiText :text="'★'.repeat(Math.round(myRating.avg))" /><span class="rating-empty"><UiText :text="'★'.repeat(5 - Math.round(myRating.avg))" /></span></span>
               <span class="rating-text">{{ myRating.avg.toFixed(1) }}（{{ myRating.count }} 則評價）</span>
             </div>
             <div class="rating-row none" v-else>
@@ -177,7 +177,7 @@
         </div>
 
         <div v-else class="modern-empty">
-          <div class="empty-visual"><div class="empty-box">📦</div></div>
+          <div class="empty-visual"><div class="empty-box"><UiIcon name="box" /></div></div>
           <h3 class="empty-title">{{ currentTab === 'fav' ? '還沒有收藏' : '這裡空空的...' }}</h3>
           <p class="empty-desc">{{ currentTab === 'fav' ? '在首頁看到心動的商品，點愛心收藏起來吧！' : '開始您的校園交易之旅吧！' }}</p>
         </div>
@@ -317,7 +317,7 @@
               <h3>編輯商品</h3>
               <span class="sub-title">修改您的校園上架資訊</span>
             </div>
-            <button class="close-modal-btn" @click="isEditing = false">✕</button>
+            <button class="close-modal-btn" @click="isEditing = false" aria-label="關閉"><UiIcon name="x" /></button>
           </header>
           
           <div class="modal-body-scroll">
@@ -325,12 +325,12 @@
               <div class="section-label">基本資訊</div>
               <div class="input-card">
                 <div class="input-row">
-                  <span class="input-icon">🏷️</span>
+                  <span class="input-icon"><UiIcon name="tag" /></span>
                   <input v-model="editForm.name" placeholder="商品名稱" class="ghost-input" @touchstart.stop />
                 </div>
                 <div class="divider"></div>
                 <div class="input-row">
-                  <span class="input-icon">💰</span>
+                  <span class="input-icon"><UiIcon name="money" /></span>
                   <input v-model.number="editForm.price" type="number" placeholder="預售價格" class="ghost-input" @touchstart.stop />
                 </div>
               </div>
@@ -341,7 +341,7 @@
               <div class="category-card">
                 <div class="mode-bar-modern" :class="{ 'is-book': editForm.isBook }" @click="toggleBookMode">
                   <div class="mode-info">
-                    <span class="mode-title">{{ editForm.isBook ? '📖 教科書模式' : '📦 一般商品模式' }}</span>
+                    <span class="mode-title"><UiText :text="editForm.isBook ? '📖 教科書模式' : '📦 一般商品模式'" /></span>
                     <span class="mode-desc">切換以使用亞大系所精準配對</span>
                   </div>
                   <div class="mini-toggle-v2" :class="{ active: editForm.isBook }"></div>
@@ -350,7 +350,7 @@
                   <Transition name="fade" mode="out-in">
                     <div v-if="editForm.isBook" class="book-path-box" @click.stop="openBookPicker">
                       <span v-if="editForm.dept">{{ editForm.college }} / {{ editForm.dept }}{{ editForm.subject ? ' / ' + editForm.subject : '' }}</span>
-                      <span v-else class="placeholder">📍 點擊配對校內學科...</span>
+                      <span v-else class="placeholder"><UiIcon name="pin" /> 點擊配對校內學科...</span>
                     </div>
                     <div v-else class="pill-grid-modern">
                       <div v-for="cat in productCategories" :key="cat" 
@@ -382,7 +382,7 @@
         <div v-if="showBookPicker" class="picker-overlay-fixed" @click.self="showBookPicker = false">
           <div class="picker-window-modern">
             <div class="sheet-handle"></div>
-            <header class="picker-header"><h3>校內學科配對</h3><button @click="showBookPicker = false">✕</button></header>
+            <header class="picker-header"><h3>校內學科配對</h3><button @click="showBookPicker = false" aria-label="關閉"><UiIcon name="x" /></button></header>
             <div class="picker-scroll-content">
               <div class="p-group">
                 <label>1. 選擇學院</label>

@@ -9,7 +9,7 @@
           <h3>預約校園交易</h3>
           <p class="subtitle">請填寫預計的會面資訊</p>
         </div>
-        <button class="close-circle" @click="$emit('close')">✕</button>
+        <button class="close-circle" @click="$emit('close')" aria-label="關閉"><UiIcon name="x" /></button>
       </header>
 
       <div class="product-glass-card">
@@ -22,21 +22,21 @@
 
       <div class="sheet-body">
         <p v-if="tradeMaintenance" class="maintenance-banner">
-          🚧 交易功能維護中，暫時無法發起新的交易。請稍後再試。
+          <UiIcon name="construction" /> 交易功能維護中，暫時無法發起新的交易。請稍後再試。
         </p>
 
         <section class="input-section">
           <label class="section-label">約定交易時間</label>
           <div class="custom-input-box" :class="{ 'error-state': tradeInfo.time && !isTimeValid }">
-            <span class="input-icon">🕒</span>
+            <span class="input-icon"><UiIcon name="clock" /></span>
             <input type="datetime-local" v-model="tradeInfo.time" />
           </div>
           <Transition name="slide-fade">
             <p v-if="tradeInfo.time && !isTimeValid" class="warning-text">
-              ⚠️ 安全提醒：僅限 06:00 - 18:00 間交易
+              <UiIcon name="warning" /> 安全提醒：僅限 06:00 - 18:00 間交易
             </p>
             <p v-else-if="!enforceSafeHours" class="warning-text test-mode">
-              🧪 測試模式：管理員已暫時關閉 06:00 - 18:00 的時段限制
+              <UiIcon name="flask" /> 測試模式：管理員已暫時關閉 06:00 - 18:00 的時段限制
             </p>
           </Transition>
         </section>

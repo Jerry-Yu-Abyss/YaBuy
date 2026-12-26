@@ -11,9 +11,9 @@
           <div v-if="phase === 1" class="plane-wrapper">
             <svg class="plane-svg" viewBox="0 0 64 64" fill="none">
               <!-- 紙飛機本體 -->
-              <path d="M4 32 L60 8 L44 56 L30 38 Z" fill="white" opacity="0.95"/>
-              <path d="M30 38 L44 56 L36 42 Z" fill="white" opacity="0.6"/>
-              <path d="M4 32 L30 38 L60 8" stroke="white" stroke-width="1" opacity="0.4" fill="none"/>
+              <path d="M4 32 L60 8 L44 56 L30 38 Z" fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M30 38 L44 56 L36 42 Z" fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M4 32 L30 38 L60 8" stroke="white" stroke-width="1.8" opacity="0.9" fill="none"/>
               <!-- 飛行軌跡線 -->
               <path class="trail" d="M4 32 Q2 33 0 34" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
             </svg>

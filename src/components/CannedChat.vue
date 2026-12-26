@@ -9,15 +9,15 @@
           <p class="chat-sub">{{ order.productName }}</p>
         </div>
         <div class="header-btns">
-          <button class="report-circle" title="檢舉這段對話" @click="toggleReportPanel">⚠️</button>
-          <button class="close-circle" @click="$emit('close')">✕</button>
+          <button class="report-circle" title="檢舉這段對話" aria-label="檢舉這段對話" @click="toggleReportPanel"><UiIcon name="warning" /></button>
+          <button class="close-circle" @click="$emit('close')" aria-label="關閉"><UiIcon name="x" /></button>
         </div>
       </header>
 
       <!-- 使用者要知道兩件事才會安心用這個功能，而且要在打第一個字之前就知道：
            對話會被清掉、以及為什麼不要在這裡交換聯絡方式 -->
       <p class="chat-policy">
-        🔒 交易結束 24 小時後這段對話會自動刪除。請勿交換 LINE／IG／電話——
+        <UiIcon name="lock" /> 交易結束 24 小時後這段對話會自動刪除。請勿交換 LINE／IG／電話——
         離開平台的交易不受面交驗證與檢舉保護。
       </p>
 
@@ -28,12 +28,12 @@
           <!-- 推遲請求：帶著提議時間、等對方回覆，所以是卡片不是泡泡 -->
           <div v-if="m.kind === 'delay'" class="chat-bubble-row" :class="{ mine: m.senderId === myUid }">
             <div class="delay-card" :class="m.requestStatus">
-              <div class="delay-card-title">⏰ 推遲面交時間</div>
+              <div class="delay-card-title"><UiIcon name="clock" /> 推遲面交時間</div>
               <div class="delay-card-time">{{ m.proposedTime }}</div>
 
-              <div v-if="m.requestStatus === 'accepted'" class="delay-card-result ok">✅ 已同意，約定時間已更新</div>
-              <div v-else-if="m.requestStatus === 'declined'" class="delay-card-result no">✕ 已婉拒，維持原時間</div>
-              <div v-else-if="m.senderId === myUid" class="delay-card-result wait">⏳ 等待對方回覆</div>
+              <div v-if="m.requestStatus === 'accepted'" class="delay-card-result ok"><UiIcon name="check-circle" /> 已同意，約定時間已更新</div>
+              <div v-else-if="m.requestStatus === 'declined'" class="delay-card-result no"><UiIcon name="x" /> 已婉拒，維持原時間</div>
+              <div v-else-if="m.senderId === myUid" class="delay-card-result wait"><UiIcon name="hourglass" /> 等待對方回覆</div>
               <div v-else class="delay-card-btns">
                 <!-- 婉拒只改 messages.requestStatus，沒碰訂單，維護中照樣放行：
                      不然這張卡片會兩顆按鈕都按不下去，永遠掛在對話裡 -->
@@ -53,7 +53,7 @@
         <div v-if="showDelayPanel" class="delay-panel">
           <div class="delay-panel-head">
             <span>希望推遲至幾點面交？</span>
-            <button class="delay-panel-close" @click="showDelayPanel = false">✕</button>
+            <button class="delay-panel-close" @click="showDelayPanel = false" aria-label="關閉"><UiIcon name="x" /></button>
           </div>
           <input type="datetime-local" v-model="proposedRaw" class="delay-time-input" />
           <p class="delay-panel-hint">
@@ -70,7 +70,7 @@
         <div v-if="showReportPanel" class="report-panel">
           <div class="report-panel-head">
             <span>檢舉這位{{ otherName }}</span>
-            <button class="report-panel-close" @click="showReportPanel = false">✕</button>
+            <button class="report-panel-close" @click="showReportPanel = false" aria-label="關閉"><UiIcon name="x" /></button>
           </div>
           <div class="report-reasons">
             <button
@@ -113,15 +113,15 @@
           <button
             class="composer-icon"
             :class="{ on: showPhrases }"
-            title="常用短語"
+            title="常用短語" aria-label="常用短語"
             @click="showPhrases = !showPhrases"
-          >💬</button>
+          ><UiIcon name="chat" /></button>
           <button
             class="composer-icon delay-icon"
             :disabled="sending || myDelayUsed || tradeMaintenance || order.status !== 'accepted'"
-            :title="myDelayUsed ? '推遲請求買賣雙方各限 1 次，你已經用過了' : (tradeMaintenance ? '交易功能維護中，暫時無法推遲面交時間' : DELAY_LABEL)"
+            aria-label="推遲面交時間" :title="myDelayUsed ? '推遲請求買賣雙方各限 1 次，你已經用過了' : (tradeMaintenance ? '交易功能維護中，暫時無法推遲面交時間' : DELAY_LABEL)"
             @click="toggleDelayPanel"
-          >⏰</button>
+          ><UiIcon name="clock" /></button>
           <input
             v-model="draft"
             class="composer-input"
@@ -138,7 +138,7 @@
         </div>
         <!-- 邊打邊提示，不要等按下送出才說不行：使用者已經把一整串聯絡方式打完
              才被擋，只會學到「換個寫法再試一次」 -->
-        <p v-if="draftError" class="composer-err">⚠️ {{ draftError }}</p>
+        <p v-if="draftError" class="composer-err"><UiIcon name="warning" /> {{ draftError }}</p>
       </div>
     </div>
   </div>

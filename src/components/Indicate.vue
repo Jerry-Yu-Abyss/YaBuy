@@ -3,7 +3,7 @@
     <!-- 頂部標題 -->
     <div class="indicate-header">
       <div>
-        <h1 class="page-title">📊 營運指標儀表板</h1>
+        <h1 class="page-title"><UiIcon name="chart" /> 營運指標儀表板</h1>
         <p class="page-sub">YaBuy 核心健康度監控</p>
       </div>
       <button class="refresh-btn" :disabled="loading" @click="loadMetrics">
@@ -20,7 +20,7 @@
     </div>
 
     <p v-if="lastUpdated" class="updated-at">資料更新於 {{ lastUpdated }}</p>
-    <p v-if="errorMsg" class="error-box">⚠️ {{ errorMsg }}</p>
+    <p v-if="errorMsg" class="error-box"><UiIcon name="warning" /> {{ errorMsg }}</p>
 
     <!-- 指標卡片 -->
     <div class="metric-list">

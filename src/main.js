@@ -1,7 +1,11 @@
 import { createApp } from 'vue'
 import App from './App.vue'
+import UiIcon from './components/UiIcon.vue'
+import UiText from './components/UiText.vue'
 
 const app = createApp(App)
+app.component('UiIcon', UiIcon)
+app.component('UiText', UiText)
 
 // --- 自動註冊圖標開始 ---
 // 1. 找到 assets/icons 資料夾下所有的 .vue 檔案

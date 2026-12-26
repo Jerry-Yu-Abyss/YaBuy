@@ -5,7 +5,7 @@
         <button class="back-btn-pill" @click="$emit('back')">
           <span class="arrow">←</span> 返回會員頁
         </button>
-        <h1 class="header-title">🛡️ 管理控制台</h1>
+        <h1 class="header-title"><UiIcon name="shield" /> 管理控制台</h1>
         <div class="placeholder"></div>
       </div>
 
@@ -19,7 +19,7 @@
           <div class="tab-item" :class="{ active: currentTab === 'audit' }" @click="switchTab('audit')">安全與交易日誌</div>
           <div class="tab-item" :class="{ active: currentTab === 'broadcast' }" @click="switchTab('broadcast')">系統公告</div>
           <div class="tab-item" :class="{ active: currentTab === 'ads' }" @click="switchTab('ads')">廣告管理</div>
-          <div class="tab-item" :class="{ active: currentTab === 'indicate' }" @click="switchTab('indicate')">📊 指標</div>
+          <div class="tab-item" :class="{ active: currentTab === 'indicate' }" @click="switchTab('indicate')"><UiIcon name="chart" /> 指標</div>
         </div>
       </div>
     </header>
@@ -32,11 +32,11 @@
         <div v-if="!loadingProducts && allProducts.length > 0" class="patrol-stats-row">
           <div class="patrol-stat-box">
             <span class="patrol-stat-num">{{ activeProductCount }}</span>
-            <span class="patrol-stat-label">✅ 上架中</span>
+            <span class="patrol-stat-label"><UiIcon name="check-circle" /> 上架中</span>
           </div>
           <div class="patrol-stat-box">
             <span class="patrol-stat-num">{{ soldProductCount }}</span>
-            <span class="patrol-stat-label">💰 已售出</span>
+            <span class="patrol-stat-label"><UiIcon name="money" /> 已售出</span>
           </div>
         </div>
 
@@ -50,7 +50,7 @@
           <div v-for="item in sortedPatrolProducts" :key="item.id" class="admin-item-card">
             <div class="item-img-box">
               <img v-if="item.url" :src="item.url" class="item-img" />
-              <div v-else class="item-placeholder">📦</div>
+              <div v-else class="item-placeholder"><UiIcon name="box" /></div>
             </div>
             
             <div class="item-details">
@@ -60,7 +60,7 @@
                 <span class="meta-tag category">{{ item.category || '未分類' }}</span>
                 <!-- 🌟 巡邏列表原本不分上架中/已售出，肉眼看不出來，補一個徽章 -->
                 <span class="status-badge" :class="item.status === 'sold' ? 'sold' : 'active'">
-                  {{ item.status === 'sold' ? '💰 已售出' : '✅ 上架中' }}
+                  <UiText :text="item.status === 'sold' ? '💰 已售出' : '✅ 上架中'" />
                 </span>
               </div>
               <div class="seller-info">
@@ -78,7 +78,7 @@
         </div>
 
         <div v-else class="state-hint empty">
-          <div class="empty-icon">✨</div>
+          <div class="empty-icon"><UiIcon name="sparkles" /></div>
           <p>目前全站沒有任何商品</p>
         </div>
       </template>
@@ -87,7 +87,7 @@
       <template v-if="currentTab === 'users'">
         <div class="admin-claim-box">
           <div class="claim-text">
-            <strong>🔑 管理員權限</strong>
+            <strong><UiIcon name="key" /> 管理員權限</strong>
             <span>{{ claimStatus }}</span>
           </div>
           <button class="btn-claim" :disabled="claimLoading" @click="confirmMyAdmin">
@@ -98,7 +98,7 @@
         <!-- 🌟 補齊缺失用戶資料：只有創辦人看得到（此操作會大量寫入 users） -->
         <div v-if="isFounder" class="admin-claim-box backfill-box">
           <div class="claim-text">
-            <strong>🩹 補齊缺失用戶資料</strong>
+            <strong><UiIcon name="bandage" /> 補齊缺失用戶資料</strong>
             <span>{{ backfillStatus }}</span>
           </div>
           <button class="btn-claim" :disabled="backfillLoading" @click="runBackfill">
@@ -109,10 +109,10 @@
         <!-- 🚧 交易功能維護中：系統出錯時的緊急煞車，放在最上面是因為要用到它的時候通常很急 -->
         <div v-if="isFounder" class="admin-claim-box settings-box" :class="{ 'is-maintenance': tradeMaintenance }">
           <div class="claim-text">
-            <strong>🚧 交易功能維護中</strong>
-            <span>{{ tradeMaintenance
+            <strong><UiIcon name="construction" /> 交易功能維護中</strong>
+            <span><UiText :text="tradeMaintenance
               ? '🚧 維護中：全站無法發起或推進任何交易，只剩「取消」還能用（不佔額度）'
-              : '✅ 正常營運：交易功能全部開放' }}</span>
+              : '✅ 正常營運：交易功能全部開放'" /></span>
           </div>
           <button
             class="btn-claim"
@@ -127,8 +127,8 @@
         <!-- 🧪 交易時段限制開關：測試逾期／推遲時常需要在晚上造資料 -->
         <div v-if="isFounder" class="admin-claim-box settings-box" :class="{ 'is-off': !enforceSafeHours }">
           <div class="claim-text">
-            <strong>🕒 交易時段限制（06:00 - 18:00）</strong>
-            <span>{{ enforceSafeHours ? '✅ 生效中：非時段內無法發起交易，推遲最多 24 小時' : '🧪 已關閉：任何時間都能發起交易，推遲也不限 24 小時' }}</span>
+            <strong><UiIcon name="clock" /> 交易時段限制（06:00 - 18:00）</strong>
+            <span><UiText :text="enforceSafeHours ? '✅ 生效中：非時段內無法發起交易，推遲最多 24 小時' : '🧪 已關閉：任何時間都能發起交易，推遲也不限 24 小時'" /></span>
           </div>
           <button
             class="btn-claim"
@@ -143,8 +143,8 @@
         <!-- ⚡ 簡易交易模式：目前管的是「跳過交易點掃碼」，之後要再省一站也掛在這個開關底下 -->
         <div v-if="isFounder" class="admin-claim-box settings-box" :class="{ 'is-off': !simpleTradeMode }">
           <div class="claim-text">
-            <strong>⚡ 簡易交易模式</strong>
-            <span>{{ simpleTradeMode ? '⚡ 生效中：面交跳過掃碼，按下安全交易後直接確認金額' : '📷 已關閉：面交需雙方掃描交易點 QR（完整流程）' }}</span>
+            <strong><UiIcon name="bolt" /> 簡易交易模式</strong>
+            <span><UiText :text="simpleTradeMode ? '⚡ 生效中：面交跳過掃碼，按下安全交易後直接確認金額' : '📷 已關閉：面交需雙方掃描交易點 QR（完整流程）'" /></span>
           </div>
           <button
             class="btn-claim"
@@ -176,12 +176,12 @@
             </div>
             
             <div class="item-details">
-              <h3 class="item-name">{{ u.displayName || '未設定名稱' }}<span v-if="u.isFounder || (u.id === myUid && isFounder)" class="founder-chip">👑 創辦人</span><span v-else-if="u.isAdmin" class="admin-chip">管理員</span></h3>
+              <h3 class="item-name">{{ u.displayName || '未設定名稱' }}<span v-if="u.isFounder || (u.id === myUid && isFounder)" class="founder-chip"><UiIcon name="crown" /> 創辦人</span><span v-else-if="u.isAdmin" class="admin-chip">管理員</span></h3>
               <div class="seller-info">
                 <span>UID: </span><span class="uid-text">{{ u.id }}</span>
               </div>
               <div class="status-badge" :class="u.status === 'banned' ? 'banned' : 'active'">
-                {{ u.status === 'banned' ? '🛑 已停權 (黑名單)' : '✅ 正常啟用' }}
+                <UiText :text="u.status === 'banned' ? '🛑 已停權 (黑名單)' : '✅ 正常啟用'" />
               </div>
             </div>
 
@@ -201,7 +201,7 @@
         </div>
 
         <div v-else class="state-hint empty">
-          <div class="empty-icon">👥</div>
+          <div class="empty-icon"><UiIcon name="users" /></div>
           <p>{{ userUidSearch.trim() ? '找不到此 UID 的使用者，請確認完整 ID 與大小寫' : '目前資料庫中沒有使用者紀錄' }}</p>
         </div>
       </template>
@@ -210,7 +210,7 @@
       <template v-if="currentTab === 'reports'">
         <div class="audit-panel-header">
           <div class="panel-desc-group">
-            <h3>⚠️ 私訊檢舉</h3>
+            <h3><UiIcon name="warning" /> 私訊檢舉</h3>
             <p>
               自由私訊的過濾器只擋得住有固定形狀的東西（電話、平台名稱）。
               換句話說的騷擾、施壓、恐嚇只有收訊的人認得出來，這裡是那條通道。
@@ -234,7 +234,7 @@
         </div>
 
         <div v-else-if="filteredReports.length === 0" class="state-hint empty">
-          <div class="empty-icon">🕊️</div>
+          <div class="empty-icon"><UiIcon name="peace" /></div>
           <p>{{ reportFilter === 'open' ? '沒有待處理的檢舉' : '沒有符合條件的檢舉' }}</p>
         </div>
 
@@ -288,13 +288,13 @@
       <template v-if="currentTab === 'audit'">
         <div class="audit-panel-header">
           <div class="panel-desc-group">
-            <h3>🛡️ 資安威脅預警與交易追蹤面板</h3>
+            <h3><UiIcon name="shield" /> 資安威脅預警與交易追蹤面板</h3>
             <p>實時流式（Streaming）呈現系統日誌，自動捕捉並高亮標示資安風險事件。</p>
           </div>
           <div class="audit-filter-bar">
             <button v-for="f in ['all', 'security', 'trade', 'admin']" :key="f" 
                     class="filter-chip" :class="{ active: auditFilter === f }" @click="auditFilter = f">
-              {{ f === 'all' ? '全部日誌' : f === 'security' ? '🚨 資安威脅' : f === 'trade' ? '🤝 交易追蹤' : '⚙️ 管理操作' }}
+              <UiText :text="f === 'all' ? '全部日誌' : f === 'security' ? '🚨 資安威脅' : f === 'trade' ? '🤝 交易追蹤' : '⚙️ 管理操作'" />
             </button>
           </div>
         </div>
@@ -311,11 +311,11 @@
             <div class="log-main-body">
               <div class="log-top-meta">
                 <span class="log-badge" :class="log.category">
-                  {{ log.category === 'security' ? '🚨 資安威脅' : log.category === 'trade' ? '🤝 交易追蹤' : '⚙️ 審查操作' }}
+                  <UiText :text="log.category === 'security' ? '🚨 資安威脅' : log.category === 'trade' ? '🤝 交易追蹤' : '⚙️ 審查操作'" />
                 </span>
                 <span class="log-timestamp">{{ formatFullTime(log.createdAt) }}</span>
               </div>
-              <h4 class="log-title-text">{{ log.title }}</h4>
+              <h4 class="log-title-text"><UiText :text="log.title" /></h4>
               <p class="log-content-p">{{ log.content }}</p>
               
               <div class="trace-routing-box" v-if="log.operatorId || log.sellerId || log.buyerId">
@@ -326,7 +326,7 @@
                 <div class="trace-chain" v-if="log.buyerId && log.sellerId">
                   <span class="node-label">交易溯源鏈:</span>
                   <code class="node-code buyer">買家:{{ log.buyerId.substring(0, 5) }}</code>
-                  <span class="chain-arrow">➔</span>
+                  <span class="chain-arrow"><UiIcon name="arrow-right" /></span>
                   <code class="node-code seller">賣家:{{ log.sellerId.substring(0, 5) }}</code>
                 </div>
               </div>
@@ -335,7 +335,7 @@
         </div>
 
         <div v-else class="state-hint empty">
-          <div class="empty-icon">📝</div>
+          <div class="empty-icon"><UiIcon name="note" /></div>
           <p>暫無符合篩選條件的追蹤日誌</p>
         </div>
       </template>
@@ -344,7 +344,7 @@
       <template v-if="currentTab === 'broadcast'">
         <div class="broadcast-container">
           <div class="broadcast-header-info">
-            <h3>📢 發布全校通知</h3>
+            <h3><UiIcon name="megaphone" /> 發布全校通知</h3>
             <p>此訊息將會發送至所有 YaBuy 使用者的信箱中。</p>
           </div>
 
@@ -354,11 +354,11 @@
               <div class="type-selector">
                 <label class="type-radio" :class="{ active: broadcastForm.type === 'info' }">
                   <input type="radio" v-model="broadcastForm.type" value="info" />
-                  <span>💡 一般資訊</span>
+                  <span><UiIcon name="bulb" /> 一般資訊</span>
                 </label>
                 <label class="type-radio urgent" :class="{ active: broadcastForm.type === 'warning' }">
                   <input type="radio" v-model="broadcastForm.type" value="warning" />
-                  <span>🚨 緊急/警告</span>
+                  <span><UiIcon name="warning" /> 緊急/警告</span>
                 </label>
               </div>
             </div>
@@ -374,14 +374,14 @@
             </div>
 
             <button type="submit" class="btn-submit-broadcast" :disabled="isSending">
-              {{ isSending ? '發送中...' : '🚀 立即發送全校廣播' }}
+              <UiText :text="isSending ? '發送中...' : '🚀 立即發送全校廣播'" />
             </button>
           </form>
         </div>
 
         <div class="history-broadcast-container">
           <div class="history-header">
-            <h3>📋 歷史公告管理</h3>
+            <h3><UiIcon name="clipboard" /> 歷史公告管理</h3>
             <span class="badge-count">{{ allBroadcasts.length }} 則</span>
           </div>
 
@@ -389,13 +389,13 @@
           
           <div v-else-if="allBroadcasts.length > 0" class="history-list">
             <div v-for="msg in allBroadcasts" :key="msg.id" class="history-card" :class="{ 'is-warning': msg.type === 'warning' }">
-              <div class="h-icon">{{ msg.type === 'warning' ? '🚨' : '📢' }}</div>
+              <div class="h-icon"><UiText :text="msg.type === 'warning' ? '🚨' : '📢'" /></div>
               <div class="h-content">
                 <div class="h-top-row">
-                  <h4 class="h-title">{{ msg.title }}</h4>
+                  <h4 class="h-title"><UiText :text="msg.title" /></h4>
                   <span class="h-time">{{ formatTime(msg.createdAt) }}</span>
                 </div>
-                <p class="h-desc">{{ msg.content }}</p>
+                <p class="h-desc"><UiText :text="msg.content" /></p>
               </div>
               <button class="btn-delete-broadcast" @click="deleteBroadcast(msg.id, msg.title)" title="刪除此公告">
                 回收
@@ -411,7 +411,7 @@
       <template v-if="currentTab === 'ads'">
         <div class="broadcast-container">
           <div class="broadcast-header-info">
-            <h3>📢 {{ editingAdId ? '編輯廣告' : '新增廣告' }}</h3>
+            <h3><UiIcon name="megaphone" /> {{ editingAdId ? '編輯廣告' : '新增廣告' }}</h3>
             <p>廣告會依上下架期限，自動穿插在首頁的商品卡片堆疊中（每 10 件商品出現 1 次；若同時有多則廣告上架，出現順序會自動洗牌輪替）。</p>
           </div>
 
@@ -454,7 +454,7 @@
             <div class="ad-form-actions">
               <button v-if="editingAdId" type="button" class="btn-cancel-edit" @click="resetAdForm">取消編輯</button>
               <button type="submit" class="btn-submit-broadcast" :disabled="isSavingAd">
-                {{ isSavingAd ? '處理中...' : (editingAdId ? '💾 儲存變更' : '🚀 建立廣告') }}
+                <UiText :text="isSavingAd ? '處理中...' : (editingAdId ? '💾 儲存變更' : '🚀 建立廣告')" />
               </button>
             </div>
           </form>
@@ -462,7 +462,7 @@
 
         <div class="history-broadcast-container">
           <div class="history-header">
-            <h3>📋 廣告清單</h3>
+            <h3><UiIcon name="clipboard" /> 廣告清單</h3>
             <span class="badge-count">{{ allAds.length }} 則</span>
           </div>
 
@@ -472,7 +472,7 @@
             <div v-for="ad in allAds" :key="ad.id" class="admin-item-card">
               <div class="item-img-box">
                 <img v-if="ad.images && ad.images[0]" :src="ad.images[0]" class="item-img" />
-                <div v-else class="item-placeholder">📢</div>
+                <div v-else class="item-placeholder"><UiIcon name="megaphone" /></div>
               </div>
 
               <div class="item-details">
@@ -508,15 +508,15 @@
       <div v-if="showUserModal" class="admin-modal-overlay" @click.self="showUserModal = false">
         <div class="admin-modal large-modal">
           <div class="modal-header">
-            <h3>👤 用戶紀錄：{{ targetUser?.displayName }}</h3>
-            <button class="close-btn" @click="showUserModal = false">✕</button>
+            <h3><UiIcon name="user" /> 用戶紀錄：{{ targetUser?.displayName }}</h3>
+            <button class="close-btn" @click="showUserModal = false" aria-label="關閉"><UiIcon name="x" /></button>
           </div>
           <div class="modal-body scrollable-body">
             <div v-if="loadingUserDetails" class="state-hint-small">正在調閱資料庫...</div>
             <template v-else>
               <div class="detail-section">
                 <div class="section-title-row">
-                  <h4>📦 他的上架商品</h4>
+                  <h4><UiIcon name="box" /> 他的上架商品</h4>
                   <span class="badge-count">{{ targetUserProducts.length }}</span>
                 </div>
                 <div class="mini-record-list">
@@ -529,7 +529,7 @@
               </div>
               <div class="detail-section">
                 <div class="section-title-row">
-                  <h4>💰 他的銷售紀錄</h4>
+                  <h4><UiIcon name="money" /> 他的銷售紀錄</h4>
                   <span class="badge-count">{{ targetUserOrders.length }}</span>
                 </div>
                 <div class="mini-record-list">
@@ -553,7 +553,7 @@
                 <div class="mini-record-list">
                   <div v-for="r in targetUserReviews" :key="r.id" class="review-item">
                     <div class="review-top">
-                      <span class="review-stars">{{ '★'.repeat(r.stars) }}<span class="review-stars-empty">{{ '★'.repeat(5 - r.stars) }}</span></span>
+                      <span class="review-stars"><UiText :text="'★'.repeat(r.stars)" /><span class="review-stars-empty"><UiText :text="'★'.repeat(5 - r.stars)" /></span></span>
                       <span class="review-role">{{ r.ratedRole === 'seller' ? '作為賣家' : '作為買家' }}</span>
                     </div>
                     <p class="review-comment" v-if="r.comment">{{ r.comment }}</p>
@@ -572,8 +572,8 @@
       <div v-if="showDeleteModal" class="admin-modal-overlay" @click.self="showDeleteModal = false">
         <div class="admin-modal">
           <div class="modal-header">
-            <h3>🚨 強制下架商品</h3>
-            <button class="close-btn" @click="showDeleteModal = false">✕</button>
+            <h3><UiIcon name="warning" /> 強制下架商品</h3>
+            <button class="close-btn" @click="showDeleteModal = false" aria-label="關閉"><UiIcon name="x" /></button>
           </div>
           <div class="modal-body">
             <div class="target-info">

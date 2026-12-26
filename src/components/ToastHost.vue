@@ -9,8 +9,8 @@
         :class="t.type"
         @click="toastState.items.splice(toastState.items.indexOf(t), 1)"
       >
-        <span class="toast-ic">{{ icon(t.type) }}</span>
-        <span class="toast-msg">{{ stripLead(t.message) }}</span>
+        <span class="toast-ic"><UiIcon :name="icon(t.type)" /></span>
+        <span class="toast-msg"><UiText :text="stripLead(t.message)" /></span>
       </div>
     </TransitionGroup>
   </div>
@@ -19,12 +19,12 @@
   <Transition name="confirm-fade">
     <div v-if="toastState.confirm" class="confirm-overlay" @click.self="answerConfirm(false)">
       <div class="confirm-box">
-        <h3 class="confirm-title">{{ toastState.confirm.title }}</h3>
-        <p class="confirm-msg">{{ toastState.confirm.message }}</p>
+        <h3 class="confirm-title"><UiText :text="toastState.confirm.title" /></h3>
+        <p class="confirm-msg"><UiText :text="toastState.confirm.message" /></p>
         <div class="confirm-actions">
-          <button class="cf-btn cancel" @click="answerConfirm(false)">{{ toastState.confirm.cancelText }}</button>
+          <button class="cf-btn cancel" @click="answerConfirm(false)"><UiText :text="toastState.confirm.cancelText" /></button>
           <button class="cf-btn ok" :class="{ danger: toastState.confirm.danger }" @click="answerConfirm(true)">
-            {{ toastState.confirm.confirmText }}
+            <UiText :text="toastState.confirm.confirmText" />
           </button>
         </div>
       </div>
@@ -35,7 +35,7 @@
 <script setup>
 import { toastState, answerConfirm } from './toast.js';
 
-const icon = (type) => ({ success: '✅', error: '⛔', warning: '⚠️', info: 'ℹ️' }[type] || 'ℹ️');
+const icon = (type) => ({ success: 'check-circle', error: 'stop', warning: 'warning', info: 'info' }[type] || 'info');
 // 訊息開頭若已有 emoji，畫面用自己的圖示就好，避免重複
 const stripLead = (m) => String(m).replace(/^(\s*[✅❌🚨⚠️ℹ️])\s*/, '');
 </script>

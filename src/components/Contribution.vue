@@ -5,7 +5,7 @@
       <p>統計您的循環貢獻…</p>
     </div>
 
-    <p v-else-if="errorMsg" class="error-box">⚠️ {{ errorMsg }}</p>
+    <p v-else-if="errorMsg" class="error-box"><UiIcon name="warning" /> {{ errorMsg }}</p>
 
     <template v-else>
       <!-- ── 主視覺：色塊拼接 × 液態玻璃 × 大字幕 ── -->
@@ -63,7 +63,7 @@
           <p class="next-foot">{{ total }} / {{ nextThreshold }} 件</p>
         </template>
         <template v-else>
-          <p class="maxed">🌳 您已達到最高等級，是校園循環的中流砥柱。</p>
+          <p class="maxed"><UiIcon name="tree" /> 您已達到最高等級，是校園循環的中流砥柱。</p>
         </template>
       </section>
 

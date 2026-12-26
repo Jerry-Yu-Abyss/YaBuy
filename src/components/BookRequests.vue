@@ -6,21 +6,21 @@
       ＋ 我要徵求一本書
     </button>
     <p v-if="tradeMaintenance" class="req-maint-note">
-      🚧 交易功能維護中：現在仍可發布徵求，但要等維護結束才有人能應徵。
+      <UiIcon name="construction" /> 交易功能維護中：現在仍可發布徵求，但要等維護結束才有人能應徵。
     </p>
 
     <Transition name="req-slide">
       <form v-if="composing" class="req-form" @submit.prevent="submitRequest">
         <div class="req-form-head">
           <span>徵求一本書</span>
-          <button type="button" class="req-x" @click="composing = false">✕</button>
+          <button type="button" class="req-x" @click="composing = false" aria-label="關閉"><UiIcon name="x" /></button>
         </div>
 
         <label class="req-photo" :class="{ filled: !!previewUrl }">
           <input type="file" accept="image/*" @change="pickPhoto" hidden />
           <img v-if="previewUrl" :src="previewUrl" class="req-photo-img" alt="" />
           <template v-else>
-            <span class="req-photo-icon">📷</span>
+            <span class="req-photo-icon"><UiIcon name="camera" /></span>
             <span class="req-photo-text">上傳書本照片</span>
             <span class="req-photo-hint">封面或書名頁都可以</span>
           </template>
@@ -48,7 +48,7 @@
           這是給提供方參考的數字，實際金額仍在面交當下由你輸入、對方確認。
         </p>
 
-        <p v-if="formError" class="req-err">⚠️ {{ formError }}</p>
+        <p v-if="formError" class="req-err"><UiIcon name="warning" /> {{ formError }}</p>
         <button class="req-submit" :disabled="!!formError || submitting">
           {{ submitting ? '發布中...' : '發布徵求' }}
         </button>
@@ -62,7 +62,7 @@
     </div>
 
     <div v-else-if="visible.length === 0" class="req-empty">
-      <div class="req-empty-icon">🔍</div>
+      <div class="req-empty-icon"><UiIcon name="search" /></div>
       <p>這個分類目前沒有人在徵求<br><span>換個系所看看，或發布你自己的徵求</span></p>
     </div>
 
@@ -70,7 +70,7 @@
       <article v-for="r in visible" :key="r.id" class="req-card">
         <div class="req-card-photo">
           <img v-if="r.url" :src="r.url" alt="" />
-          <span v-else>📚</span>
+          <span v-else><UiIcon name="books" /></span>
         </div>
 
         <div class="req-card-body">
@@ -92,7 +92,7 @@
             class="req-card-btn"
             :disabled="tradeMaintenance"
             @click="offerBook(r)"
-          >{{ tradeMaintenance ? '🚧 維護中' : '我有這本書' }}</button>
+          ><UiText :text="tradeMaintenance ? '🚧 維護中' : '我有這本書'" /></button>
         </div>
       </article>
     </div>
@@ -183,10 +183,10 @@ const deptOptions = computed(
 
 const openCompose = async () => {
   if (!auth.currentUser) {
-    alert('🔒 請先前往右下角「會員」頁面登入，才能發布徵求。');
+    alert('請先前往右下角「會員」頁面登入，才能發布徵求。');
     return;
   }
-  if (!(await blockUnverifiedForTrade(auth.currentUser, (msg) => alert(msg), { action: '發布徵求' }))) return;
+  if (!(await blockUnverifiedForTrade(auth.currentUser, (msg) => alert(String(msg).replace(/^📩\s*/, '')), { action: '發布徵求' }))) return;
   composing.value = true;
   if (!college.value && props.college !== '全部') {
     college.value = props.college;
@@ -290,10 +290,10 @@ const offering = ref(null);
 const offerBook = async (r) => {
   const user = auth.currentUser;
   if (!user) {
-    alert('🔒 請先前往右下角「會員」頁面登入，才能應徵。');
+    alert('請先前往右下角「會員」頁面登入，才能應徵。');
     return;
   }
-  if (!(await blockUnverifiedForTrade(user, (msg) => alert(msg)))) return;
+  if (!(await blockUnverifiedForTrade(user, (msg) => alert(String(msg).replace(/^📩\s*/, ''))))) return;
   offering.value = {
     id: '',
     name: r.bookName,

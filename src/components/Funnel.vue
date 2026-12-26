@@ -12,7 +12,7 @@
           :class="{ active: selectedCategory === cat }"
           @click="selectedCategory = cat"
         >
-          {{ categoryIcon(cat) }} {{ cat }}
+          <UiIcon :name="categoryIcon(cat)" /> {{ cat }}
         </div>
       </div>
       
@@ -34,19 +34,19 @@
             </div>
             
             <img v-if="item.url" :src="item.url" class="item-img" loading="lazy" />
-            <div v-else class="item-img-placeholder">{{ categoryIcon(item.category) }}</div>
-            <span v-if="isNewProduct(item.createdAt)" class="new-tag">✨ 新上架</span>
+            <div v-else class="item-img-placeholder"><UiIcon :name="categoryIcon(item.category)" /></div>
+            <span v-if="isNewProduct(item.createdAt)" class="new-tag"><UiIcon name="sparkles" /> 新上架</span>
             <button
               class="fav-btn" :class="{ faved: favoriteIds.has(item.id), pop: poppingId === item.id }"
               :aria-label="favoriteIds.has(item.id) ? '已收藏' : '收藏這件商品'"
               @click.stop="toggleFavorite(item)"
-            >♥</button>
+            ><UiIcon name="heart" /></button>
           </div>
           <div class="item-info">
             <div class="item-price">${{ item.price }}</div>
             <div class="item-name">{{ item.name }}</div>
             <div class="item-meta">
-              <span class="item-cat-tag">{{ categoryIcon(item.category) }} {{ item.category }}</span>
+              <span class="item-cat-tag"><UiIcon :name="categoryIcon(item.category)" /> {{ item.category }}</span>
               <span v-if="relativeTime(item.createdAt)" class="item-time">{{ relativeTime(item.createdAt) }}</span>
             </div>
           </div>
@@ -54,11 +54,11 @@
       </div>
 
       <div v-else class="search-empty">
-        <div class="empty-icon">🔍</div>
+        <div class="empty-icon"><UiIcon name="search" /></div>
         <p class="empty-title" v-if="searchQuery">找不到「{{ searchQuery }}」</p>
         <p class="empty-title" v-else>這個分類還沒有商品</p>
         <p class="empty-sub">換個分類逛逛，或看看全部商品</p>
-        <button class="clear-hint-btn" @click="resetFilters">✨ 看全部商品</button>
+        <button class="clear-hint-btn" @click="resetFilters"><UiIcon name="sparkles" /> 看全部商品</button>
       </div>
       
       <div class="scroll-bottom-spacer"></div>

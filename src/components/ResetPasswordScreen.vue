@@ -16,7 +16,7 @@
 
       <!-- 連結無效／過期 -->
       <template v-else-if="phase === 'invalid'">
-        <div class="reset-icon fail">✕</div>
+        <div class="reset-icon fail"><UiIcon name="x" /></div>
         <h2 class="reset-title">連結已失效</h2>
         <p class="reset-desc">{{ errorMsg }}</p>
         <p class="reset-desc small">請回到「查看登入狀態」重新申請更改密碼。</p>
@@ -25,7 +25,7 @@
 
       <!-- 驗證成功，輸入新密碼 -->
       <template v-else-if="phase === 'form'">
-        <div class="reset-icon ok">✓</div>
+        <div class="reset-icon ok"><UiIcon name="check" /></div>
         <h2 class="reset-title">設定新密碼</h2>
         <p class="reset-desc">帳號：{{ targetEmail }}</p>
 
@@ -47,7 +47,7 @@
 
       <!-- 完成 -->
       <template v-else-if="phase === 'done'">
-        <div class="reset-icon ok">✓</div>
+        <div class="reset-icon ok"><UiIcon name="check" /></div>
         <h2 class="reset-title">密碼已更新</h2>
         <p class="reset-desc">請用新密碼重新登入。</p>
         <button class="reset-btn" @click="backToApp">返回 YaBuy 登入</button>

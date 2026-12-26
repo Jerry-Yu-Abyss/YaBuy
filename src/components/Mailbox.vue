@@ -2,7 +2,7 @@
   <div class="mailbox-page-root" @touchmove.stop>
     <header class="mailbox-header">
       <div class="header-top">
-        <button class="back-btn-circle" @click="$emit('back-home')">✕</button>
+        <button class="back-btn-circle" @click="$emit('back-home')" aria-label="關閉"><UiIcon name="x" /></button>
         <h1 class="header-title">交易信箱</h1>
         <div class="placeholder"></div>
       </div>
@@ -18,7 +18,7 @@
 
     <div class="message-list-area">
       <p v-if="tradeMaintenance" class="maintenance-banner">
-        🚧 交易功能維護中。目前無法接受、協商、開始安全交易或結案，進行中的交易會停在原地。
+        <UiIcon name="construction" /> 交易功能維護中。目前無法接受、協商、開始安全交易或結案，進行中的交易會停在原地。
         如果不想再等，可以取消——維護期間的取消不佔用你的取消額度。
       </p>
 
@@ -35,7 +35,7 @@
             :class="{ 'no-toggle': !hasMoreMsgs }"
             @click="hasMoreMsgs && (msgOpen = !msgOpen)"
           >
-            <span class="msg-center-title">📨 校園訊息</span>
+            <span class="msg-center-title"><UiIcon name="mail" /> 校園訊息</span>
             <span class="msg-center-count">{{ systemMessages.length }}</span>
             <span v-if="hasMoreMsgs" class="msg-center-chevron">
               {{ msgOpen ? '收合' : '查看全部' }} ▾
@@ -46,16 +46,16 @@
           <div class="msg-list">
             <div class="msg-item" :class="{ 'is-warning': latestMsg.type === 'warning' }">
               <div class="msg-icon">
-                <span v-if="latestMsg.type === 'warning'">🚨</span>
-                <span v-else>📢</span>
+                <span v-if="latestMsg.type === 'warning'"><UiIcon name="warning" /></span>
+                <span v-else><UiIcon name="megaphone" /></span>
               </div>
               <div class="msg-content">
                 <div class="msg-meta">
                   <span class="msg-sender">{{ latestMsg.sender || 'YaBuy 系統公告' }}</span>
                   <span class="msg-time">{{ formatTime(latestMsg.createdAt) }}</span>
                 </div>
-                <h3 class="msg-title">{{ latestMsg.title }}</h3>
-                <p class="msg-desc">{{ latestMsg.content }}</p>
+                <h3 class="msg-title"><UiText :text="latestMsg.title" /></h3>
+                <p class="msg-desc"><UiText :text="latestMsg.content" /></p>
               </div>
             </div>
           </div>
@@ -71,16 +71,16 @@
                   :class="{ 'is-warning': msg.type === 'warning' }"
                 >
                   <div class="msg-icon">
-                    <span v-if="msg.type === 'warning'">🚨</span>
-                    <span v-else>📢</span>
+                    <span v-if="msg.type === 'warning'"><UiIcon name="warning" /></span>
+                    <span v-else><UiIcon name="megaphone" /></span>
                   </div>
                   <div class="msg-content">
                     <div class="msg-meta">
                       <span class="msg-sender">{{ msg.sender || 'YaBuy 系統公告' }}</span>
                       <span class="msg-time">{{ formatTime(msg.createdAt) }}</span>
                     </div>
-                    <h3 class="msg-title">{{ msg.title }}</h3>
-                    <p class="msg-desc">{{ msg.content }}</p>
+                    <h3 class="msg-title"><UiText :text="msg.title" /></h3>
+                    <p class="msg-desc"><UiText :text="msg.content" /></p>
                   </div>
                 </div>
               </div>
@@ -95,7 +95,7 @@
               <span
                 class="status-badge"
                 :class="isExpired(order) ? 'expired' : order.status"
-              >{{ isExpired(order) ? statusText('expired') : statusText(order.status) }}</span>
+              ><UiText :text="isExpired(order) ? statusText('expired') : statusText(order.status)" /></span>
               <div class="meta-right">
                 <span class="time-stamp">{{ formatTime(order.createdAt) }}</span>
                 <button
@@ -105,7 +105,7 @@
                   title="取消請求"
                   :disabled="isOrderBusy(order.id)"
                   @click.stop="cancelOrder(order)"
-                >✕</button>
+                 aria-label="關閉"><UiIcon name="x" /></button>
               </div>
             </div>
             
@@ -113,13 +113,13 @@
               <div class="prod-info-row">
                 <div class="prod-thumb">
                   <img v-if="order.productImage" :src="order.productImage" />
-                  <span v-else>📦</span>
+                  <span v-else><UiIcon name="box" /></span>
                 </div>
                 <div class="prod-text">
                   <!-- 徵求訂單的分頁歸屬看的是「誰發起」，不是「誰付錢」：
                        徵求方坐在 sellerId 的位子，所以會出現在「收到訂單」，
                        但他其實是付錢的一方。標籤與稱呼負責把這件事講清楚。 -->
-                  <span v-if="modeBadge(order)" class="mode-badge">{{ modeBadge(order) }}</span>
+                  <span v-if="modeBadge(order)" class="mode-badge"><UiText :text="modeBadge(order)" /></span>
                   <h3 class="prod-name">{{ order.productName }}</h3>
                   <span class="prod-price">
                     ${{ order.productPrice }}
@@ -132,11 +132,11 @@
 
               <div class="details-box">
                 <div class="detail-line" :class="{ 'negotiating-highlight': order.status === 'negotiating' }">
-                  <span class="icon">📍</span>
+                  <span class="icon"><UiIcon name="pin" /></span>
                   <span class="val">{{ order.location || '校內面交' }}</span>
                 </div>
                 <div class="detail-line" :class="{ 'negotiating-highlight': order.status === 'negotiating' }">
-                  <span class="icon">⏰</span>
+                  <span class="icon"><UiIcon name="clock" /></span>
                   <span class="val">{{ order.time }}</span>
                 </div>
               </div>
@@ -150,13 +150,13 @@
                 class="accepted-success-col"
               >
                 <div class="accepted-success-row">
-                  <div class="success-text">⏰ 這筆請求已逾期</div>
+                  <div class="success-text"><UiIcon name="clock" /> 這筆請求已逾期</div>
                 </div>
                 <button
                   class="btn-expire-close"
                   :disabled="actionFrozen(order.id)"
                   @click="expireOrder(order)"
-                >⏰ 逾期關閉</button>
+                ><UiIcon name="clock" /> 逾期關閉</button>
                 <p class="safe-trade-hint">
                   約定時間（{{ order.time }}）已過 30 分鐘，
                   {{ order.status === 'pending' ? '這筆請求一直沒有得到回應' : '協商到一半就沒有下文了' }}。
@@ -180,7 +180,7 @@
                 </div>
 
                 <div v-if="order.status === 'negotiating' && order.lastActionBy === 'seller'" class="btn-group-column">
-                  <div class="info-bubble waiting">⏳ 已送出新方案，等待{{ counterpartLabel(order, 'sell') }}回覆</div>
+                  <div class="info-bubble waiting"><UiIcon name="hourglass" /> 已送出新方案，等待{{ counterpartLabel(order, 'sell') }}回覆</div>
                 </div>
               </template>
 
@@ -194,7 +194,7 @@
                 </div>
 
                 <div v-if="order.status === 'negotiating' && order.lastActionBy === 'buyer'" class="btn-group-column">
-                  <div class="info-bubble waiting">⏳ 已送出新提案，等待{{ counterpartLabel(order, 'buy') }}回覆</div>
+                  <div class="info-bubble waiting"><UiIcon name="hourglass" /> 已送出新提案，等待{{ counterpartLabel(order, 'buy') }}回覆</div>
                 </div>
               </template>
 
@@ -228,8 +228,8 @@
 
               <div v-if="order.status === 'accepted'" class="accepted-success-col">
                 <div class="accepted-success-row">
-                  <div class="success-text">{{ isExpired(order) ? '⏰ 這筆預約已逾期' : '🎉 預約成功！' }}</div>
-                  <button class="chat-trigger-btn" type="button" @click.stop="chatOrderId = order.id">💬 傳訊息</button>
+                  <div class="success-text"><UiText :text="isExpired(order) ? '⏰ 這筆預約已逾期' : '🎉 預約成功！'" /></div>
+                  <button class="chat-trigger-btn" type="button" @click.stop="chatOrderId = order.id"><UiIcon name="chat" /> 傳訊息</button>
                 </div>
 
                 <!-- 逾期：不再放人進場，只剩結案或用訊息協調新時間 -->
@@ -238,11 +238,11 @@
                     class="btn-expire-close"
                     :disabled="actionFrozen(order.id)"
                     @click="expireOrder(order)"
-                  >⏰ 逾期關閉</button>
+                  ><UiIcon name="clock" /> 逾期關閉</button>
                   <p class="safe-trade-hint">
                     約定時間（{{ order.time }}）已過 30 分鐘，雙方都沒有開始安全交易。
                     關閉不佔用你的取消額度，爽約會記在沒出現的一方；
-                    還想交易的話，可用💬傳訊息請對方同意推遲時間。
+                    還想交易的話，可用<UiIcon name="chat" />傳訊息請對方同意推遲時間。
                   </p>
                 </template>
 
@@ -253,13 +253,13 @@
                     :disabled="!canStartSafeTrade(order)"
                     @click="goToSafeTrade(order)"
                   >
-                    {{ safeTradeBtnLabel(order) }}
+                    <UiText :text="safeTradeBtnLabel(order)" />
                   </button>
                   <p v-if="tradeMaintenance" class="safe-trade-hint">
-                    🚧 交易功能維護中，安全交易暫停開放
+                    <UiIcon name="construction" /> 交易功能維護中，安全交易暫停開放
                   </p>
                   <p v-else-if="!canStartSafeTrade(order)" class="safe-trade-hint">
-                    🔒 約定時間前 10 分鐘（{{ safeTradeOpenText(order) }}）才會開放
+                    <UiIcon name="lock" /> 約定時間前 10 分鐘（{{ safeTradeOpenText(order) }}）才會開放
                   </p>
                 </template>
               </div>
@@ -272,7 +272,7 @@
         </div>
 
         <div v-if="filteredOrders.length === 0" class="empty-state">
-          <div class="empty-art">📩</div>
+          <div class="empty-art"><UiIcon name="mail" /></div>
           <h3>沒有相關的交易訂單</h3>
         </div>
       </div>
@@ -436,7 +436,7 @@ const acceptOrder = (order) => runOrderAction(order.id, async () => {
   try {
     await updateDoc(doc(db, "orders", order.id), { status: 'accepted', updatedAt: serverTimestamp() });
     console.log('%c[Mailbox]', 'color:#1976d2;font-weight:bold;', '✅ 訂單已設為 accepted');
-    alert("✅ 預約成立！");
+    alert("預約成立！");
   } catch (e) { console.warn('[Mailbox] 🔥 接受訂單失敗：', e.code, e.message); alert("操作失敗"); }
 });
 

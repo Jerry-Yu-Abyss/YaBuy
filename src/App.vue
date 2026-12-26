@@ -19,7 +19,7 @@
       <div class="safe-area-spacer"></div>
       
       <nav class="top-nav-bar" v-show="!['user', 'camera'].includes(activeTab)">
-        <button class="icon-btn" @click="showList = true">
+        <button class="icon-btn" aria-label="功能選單" @click="showList = true">
           <IconList />
         </button>
 
@@ -35,15 +35,15 @@
               v-model="searchQuery" 
               @touchstart.stop 
             />
-            <button v-if="searchQuery" class="clear-search-btn" @click="searchQuery = ''">✕</button>
+            <button v-if="searchQuery" class="clear-search-btn" @click="searchQuery = ''" aria-label="清除搜尋"><UiIcon name="x" /></button>
           </div>
         </div>
         
-        <button class="icon-btn" @click="activeTab = 'map'">
+        <button class="icon-btn" aria-label="校園地圖" @click="activeTab = 'map'">
           <IconMap />
         </button>
         
-        <button class="icon-btn mailbox-btn" @click="activeTab = 'mailbox'">
+        <button class="icon-btn mailbox-btn" aria-label="信箱" @click="activeTab = 'mailbox'">
           <IconMailbox />
           <span v-if="actionableCount > 0" class="nav-badge">{{ actionableCount > 9 ? '9+' : actionableCount }}</span>
         </button>
@@ -52,7 +52,7 @@
 
     <!-- 訪客提示：auth 狀態確認後才顯示，避免已登入者閃一下 -->
     <div v-if="authReady && !currentUser && ['radar', 'funnel', 'book'].includes(activeTab)" class="guest-banner">
-      <span class="guest-chips"><i>👀 訪客瀏覽中</i><i>♥ 收藏</i><i>💬 聯絡賣家</i><i>📸 上架</i><em>登入後解鎖</em></span>
+      <span class="guest-chips"><i><UiIcon name="eye" /> 訪客瀏覽中</i><i><UiIcon name="heart" /> 收藏</i><i><UiIcon name="chat" /> 聯絡賣家</i><i><UiIcon name="camera" /> 上架</i><em>登入後解鎖</em></span>
       <button class="guest-login-btn" @click="activeTab = 'user'">登入</button>
     </div>
 
